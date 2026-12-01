@@ -10,8 +10,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;700&display=swap" rel="stylesheet">
 <title>Combat & Fitness Academy</title>
 <style>
 /* VOICE: Fight-Game-Menü, knapp und motivierend
@@ -21,10 +19,11 @@
    LAYOUT: eine Spalte, Bottom-Nav, Vollbild-Player für Handy & TV */
 :root{--bg:#0a0a0a;--card:#141416;--line:#2a2a2e;--red:#ff1f3d;--red2:#b0001a;--txt:#f2f2f2;--mut:#a0a0a8;--ok:#2bd67b;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
-html.tv body{zoom:1.5}
+@media(min-width:900px){html.tv main,html.tv header,html.tv nav{zoom:1.5}html.tv body{padding-bottom:150px}}
+@media(min-width:1700px){main,header,nav{zoom:1.4}body{padding-bottom:140px}}
 body{background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom));overflow-x:clip;
  background-image:radial-gradient(circle at 50% -10%,#3a0010 0,transparent 55%),repeating-linear-gradient(0deg,transparent 0 3px,#ffffff05 3px 4px);background-attachment:fixed}
-.d{font-family:Teko,Impact,system-ui,sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;line-height:1}
+.d{font-family:Impact,"Haettenschweiler","Arial Narrow Bold",system-ui,sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;line-height:1}
 header{padding:calc(12px + env(safe-area-inset-top)) 16px 10px;position:sticky;top:0;background:#0a0a0aee;backdrop-filter:blur(6px);z-index:5;border-bottom:1px solid var(--line)}
 .hrow{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:auto}
 .logo{font-size:26px;font-style:italic}.logo b{color:var(--red);text-shadow:0 0 12px var(--red)}
@@ -82,15 +81,17 @@ nav button.on{color:var(--red);text-shadow:0 0 8px var(--red)}nav button i{displ
 .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--red);color:#fff;font-weight:900;padding:10px 18px;border-radius:10px;z-index:40;box-shadow:0 0 24px var(--red);text-align:center;max-width:90vw}
 .back{background:none;border:0;color:var(--mut);font:inherit;font-size:14px;cursor:pointer;padding:6px 0}
 .hide{display:none!important}
-#pl{position:fixed;inset:0;background:#050505;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));text-align:center;overflow:auto}
+#pl{position:fixed;top:0;left:0;right:0;bottom:0;background:#050505;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;padding:calc(12px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));text-align:center;overflow:auto}
+#pCtl{position:fixed;left:0;right:0;bottom:0;padding:24px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(5,5,5,0),#050505 35%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
 #pl.work{background:radial-gradient(circle,#3b0010,#050505 70%)}#pl.rest{background:radial-gradient(circle,#06281a,#050505 70%)}
-#pPh{font-size:clamp(28px,6vw,64px);letter-spacing:6px}#pl.work #pPh{color:var(--red);text-shadow:0 0 14px var(--red)}#pl.rest #pPh{color:var(--ok)}
-#pT{font-size:clamp(80px,min(26vw,30vh),300px);font-variant-numeric:tabular-nums;margin:4px 0}
-#pN{font-size:clamp(22px,4.5vw,48px);color:#fff}#pR{color:var(--mut);font-weight:700;font-size:clamp(14px,2.2vw,24px)}
-#pC{min-height:1.2em;font-size:clamp(34px,8vw,96px);margin:10px 0;color:#fff;text-shadow:0 0 18px var(--red)}
-#pI{font-size:clamp(14px,2.2vw,24px);color:#cfcfd4;max-width:900px;margin-bottom:8px}#pX{color:var(--mut);font-size:clamp(13px,1.8vw,20px);margin-bottom:14px}
+#pPh{font-size:clamp(24px,min(6vw,5.5vh),64px);letter-spacing:6px}#pl.work #pPh{color:var(--red);text-shadow:0 0 14px var(--red)}#pl.rest #pPh{color:var(--ok)}
+#pT{font-size:clamp(64px,min(26vw,26vh),280px);font-variant-numeric:tabular-nums;margin:2px 0}
+#pN{font-size:clamp(20px,min(4.5vw,4.5vh),48px);color:#fff}#pR{color:var(--mut);font-weight:700;font-size:clamp(14px,min(2.2vw,2.4vh),24px)}
+#pC{min-height:1.1em;font-size:clamp(28px,min(8vw,7vh),96px);margin:6px 0;color:#fff;text-shadow:0 0 18px var(--red)}
+#pI{font-size:clamp(14px,2.2vw,24px);color:#cfcfd4;max-width:900px;margin-bottom:8px}#pX{color:var(--mut);font-size:clamp(13px,min(1.8vw,2vh),20px);margin-bottom:4px}
 #pl .btn{font-size:clamp(15px,2vw,22px)}
-#pDemo svg{height:clamp(90px,18vh,200px);width:auto}
+#pDemo svg{height:clamp(56px,13vh,220px);width:auto}
+@media(max-height:560px){#pDemo{display:none}}
 .tag{background:var(--ok);color:#000;border-radius:5px;padding:1px 6px;font-size:11px}.tag.tp{background:#ffb020}
 .tbars{display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:8px}.tbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;color:var(--mut)}.tbars i{display:block;width:100%;background:linear-gradient(var(--red),var(--red2));border-radius:4px 4px 0 0}
 details summary{cursor:pointer;list-style:none}details summary::after{content:" ▾";color:var(--red)}
@@ -116,18 +117,18 @@ button:disabled{opacity:.5;cursor:default}
  <div id="pDemo"></div>
  <div id="pC" class="d"></div>
  <div id="pI"></div><div id="pX"></div>
- <div class="row" style="justify-content:center">
+ <div id="pCtl"><div class="row" style="justify-content:center">
   <button class="btn g" data-a="pPause" id="bPause">Pause</button>
   <button class="btn" data-a="pNext" id="bNext">Weiter ⏭</button>
   <button class="btn g" data-a="pTv">📺 Vollbild</button>
   <button class="btn g" data-a="pStop" id="bStop">Beenden</button>
  </div>
- <p class="mut" style="margin-top:10px">Tastatur/TV-Fernbedienung: Leertaste = Pause · Enter = Weiter/Satz fertig · Esc = Beenden</p>
+ <p class="mut" style="font-size:12px">Fernbedienung/Tastatur: Leertaste = Pause · Enter = Weiter · Esc = Beenden</p></div>
 </div>
 <script>
 {
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const YTS=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
 /* ============ TECHNIK-ANIMATIONEN (übernommen aus BOXCAMP, erweitert) ============ */
 const G={L:"58,40 68,52 70,30",R:"55,42 64,55 66,28"},LG={F:"55,80 70,101 74,126",B:"55,80 46,102 36,126"};
@@ -232,9 +233,9 @@ const EXM=Object.fromEntries(EX.map(e=>[e.id,e]));
 const DISC={box:"Boxen",mma:"MMA",sambo:"Combat Sambo",kraft:"Muskelaufbau",kond:"Kondition",mob:"Mobility"};
 const LOC={h:"Heimtraining",b:"Boxsack",g:"Fitnessstudio",p:"Partner/Trainer"};
 // Über die Websuche geprüfte YouTube-Videos
-const VID={box:[["BFnhWhaVt5c","Boxing Basics: Stance & Footwork","Art of Manliness"],["kKDHdsVN0b8","Basics of Boxing – Training for Beginners","Tony Jeffries, Olympia-Bronze 2008"],["oZOXsO_LN7M","Beginner to Boxer in 25 Minutes","Oracle Boxing"],["2pG_tEmLej4","3 Footwork Drills","FightCamp"]],
- mma:[["z4ZoTmn1Gvs","How to Sprawl – Wrestling Basics for MMA","Effective Martial Arts (Patrick Fulop)"],["2pG_tEmLej4","3 Footwork Drills (Boxen & Kickboxen)","FightCamp"]],
- sambo:[["VoktcQAxEPg","Kodomo no Kata – inkl. Ukemi (Fallschule)","Kodokan Judo-Institut"],["38PE3ucu2Mg","Falls Prevention & Control Program","Judo Canada"]]};
+const VID={box:[["BFnhWhaVt5c","Boxing Techniques – Stance & Footwork","Chad Howse"],["kKDHdsVN0b8","Basics of Boxing – Training for Beginners","Tony Jeffries, Olympia-Bronze 2008"],["oZOXsO_LN7M","Beginner to Boxer in 25 Minutes","Oliver Betts Boxing"],["2pG_tEmLej4","3 Beginner Footwork Drills","FightCamp"]],
+ mma:[["z4ZoTmn1Gvs","How to Sprawl – Wrestling Basics for MMA","Grappling SMARTY"],["2pG_tEmLej4","3 Beginner Footwork Drills","FightCamp"]],
+ sambo:[["VoktcQAxEPg","Ukemi – Fallschule","Kodokan (Judo-Weltzentrale, Tokio)"]]};
 const EXV={stance:"BFnhWhaVt5c",step:"2pG_tEmLej4",jab:"oZOXsO_LN7M",cross:"oZOXsO_LN7M",onetwo:"oZOXsO_LN7M",hook:"oZOXsO_LN7M",upper:"oZOXsO_LN7M",slip:"oZOXsO_LN7M",roll:"oZOXsO_LN7M",block:"oZOXsO_LN7M",shadow:"kKDHdsVN0b8",sprawl:"z4ZoTmn1Gvs",breakfall:"VoktcQAxEPg"};
 const TIP={stance:["Spiegel oder Handyvideo von der Seite nutzen","Step-Drag mit gehaltener Deckung"],step:["Kurze Schritte – Fußabstand bleibt immer gleich","Richtungswechsel auf Ansage"],jab:["Beim Schlag ausatmen, Schulter hoch zum Kinn","Doppel-Jab, Jab mit Schritt, Jab zum Körper"],cross:["Hintere Ferse dreht wie beim Ausdrücken einer Zigarette","1-2 mit Schritt zurück, Cross zum Körper"],onetwo:["Der Cross startet, wenn der Jab zurückkommt","1-1-2, 1-2-1, 1-2 mit Pivot raus"],hook:["Kurz und aus naher Distanz, nach dem Cross","Haken zum Körper, Doppel-Haken"],upper:["Kurzer Bogen, stoppt auf Kinnhöhe","6-3-2 und Uppercut-Haken-Kombis"],slip:["Mit gespanntem Seil oder Türrahmen als Linie üben","Slip + sofortiger Konter"],roll:["Seil auf Schulterhöhe spannen, darunter durchrollen","Roll + Doppelkonter"],block:["Ellbogen schließen die Körpermitte","Block + 3-Schlag-Konter"],pivot:["Klein drehen, Deckung bleibt oben","Pivot nach jeder Kombi in Rundenlänge"],body:["Knie beugen, nicht verbeugen","Kopf-Körper-Wechsel in einer Kombi"],sprawl:["Hüfte schwer, Oberkörper möglichst aufrecht","Sprawl aus der Kombi, Sprawl + Konter"],shot:["Erst nur Level-Change, dann der Schritt","Takedown abschließen – nur mit Partner im Verein"],teep:["Ziel ist der Bauchnabel","Teep mit Schritt, Teep als Konter"],kick:["Erst langsam ans Ziel, dann Tempo","Am Sack mit 50 % Kraft beginnen"],knee:["Hüfte vor, Zehen zeigen nach unten","Knie aus dem Clinch (Partner)"],breakfall:["Nur auf Matte, Matratze oder Rasen","Fallschule aus dem Stand – mit Trainer"],uchi:["Gummiband/Handtuch als Gegnerersatz","10 schnelle Eingänge in Serie; Würfe nur im Verein"],pushup:["Ellbogen ~45°, Kopf neutral","Füße erhöht, Archer-Liegestütze"],squat:["Fersen bleiben unten – filme dich seitlich","Bulgarian Split Squat, Sprungkniebeugen"],bench:["Schulterblätter zusammen, Füße fest","+2,5 kg, wenn alle Sätze sauber waren"],bsquat:["360° einatmen, Bauch fest, mindestens parallel","+2,5–5 kg, wenn alle Sätze sauber waren"],rdl:["Hüfte nach hinten, nicht nach unten","+5 kg, wenn alle Sätze sauber waren"],pullup:["Schulterblätter zuerst runterziehen","Band → ohne Band → Zusatzgewicht"],rowh:["Körper gerade wie ein Brett","Füße erhöhen = schwerer"],plank:["Po anspannen, ruhig atmen","Plank mit Arm-/Beinheben"]};
 const COMBO={box:[["1","1-1","1-2","1-1-2","Vor + 1-2","1-2 + Zurück"],["1-2-3","3-2","1-2 Slip 2","Block 1-2","1-6-3-2","Slip rechts 2-3-2"],["1-2 Roll 2","1-2-3 Pivot","1-2 Körper 3","3 Körper 3 Kopf","6-3-2","1-2-5-2"]],
@@ -256,7 +257,7 @@ const strTime=(rid,dur)=>{const off=ST.str.off[rid]||[];return Math.round(STR[ri
 /* ============ 7-TAGE BOX-BOOTCAMP (aus BOXCAMP übernommen) ============ */
 const BOOT=[
 {t:"Fundament",s:"Stand · Deckung · Beinarbeit · Jab",demos:["stance","step","jab"],
- vids:[{id:"BFnhWhaVt5c",t:"Boxing Basics: Stance & Footwork",c:"Art of Manliness"},{id:"kKDHdsVN0b8",t:"Basics of Boxing – Training for Beginners at Home",c:"Tony Jeffries (Olympia-Bronze 2008)"}],
+ vids:[{id:"BFnhWhaVt5c",t:"Boxing Techniques – Stance & Footwork",c:"Chad Howse"},{id:"kKDHdsVN0b8",t:"Basics of Boxing – Training for Beginners at Home",c:"Tony Jeffries (Olympia-Bronze 2008)"}],
  search:["Boxen Grundstellung Anfänger","how to throw a jab boxing"],
  drills:[
  {n:"Aufwärmen",r:3,w:60,p:15,x:20,c:["Hampelmann","Hopserlauf","Armkreisen","Schattenhüpfen"],i:"Locker warm werden, Puls hoch. Jede Minute eine andere Übung."},
@@ -267,7 +268,7 @@ const BOOT=[
  {n:"Kraft-Zirkel",reps:"3 Durchgänge: 10 Liegestütze · 15 Kniebeugen · 30 s Plank",x:40,i:"Saubere Ausführung. Liegestütze notfalls auf Knien."}],
  err:[["Kinn hoch, Blick über die Fäuste","Kinn zur Brust, Blick unter den Augenbrauen hervor"],["Füße auf einer Linie (wackelig)","Füße wie auf zwei Bahngleisen – schulterbreit versetzt"],["Jab-Hand fällt beim Zurückholen","Auf demselben Weg zurück, Faust landet an der Wange"],["Ellbogen fliegt beim Jab nach außen","Ellbogen zeigt nach unten, Faust dreht erst am Ende"],["Gewicht auf den Fersen","Gewicht auf den Fußballen, hintere Ferse leicht hoch"]]},
 {t:"Die 1-2",s:"Cross · Hüftrotation · erste Kombi",demos:["cross","jab","stance"],
- vids:[{id:"oZOXsO_LN7M",t:"Beginner to Boxer in 25 Minutes",c:"Oracle Boxing – Stand, Deckung, Schläge, Defense"}],
+ vids:[{id:"oZOXsO_LN7M",t:"Beginner to Boxer in 25 Minutes",c:"Oliver Betts Boxing – Stand, Deckung, Schläge, Defense"}],
  search:["Jab Cross Technik Boxen","how to throw a cross boxing beginner"],
  drills:[
  {n:"Aufwärmen",r:3,w:60,p:15,x:20,c:["Hampelmann","Hopserlauf","Hüftkreisen","Schattenhüpfen"],i:"Puls hoch, Hüfte mobilisieren."},
@@ -278,7 +279,7 @@ const BOOT=[
  {n:"Kondition",reps:"3 × 10 Burpees · 60 s Pause",x:40,i:"Kurze Pausen, saubere Landung."}],
  err:[["Cross nur aus dem Arm","Hintere Ferse dreht, Hüfte schiebt den Schlag"],["Oberkörper kippt über das vordere Knie","Kopf bleibt über der Mitte – Nase nicht vor die Zehen"],["Führhand fällt beim Cross","Führhand klebt an der Wange"],["Schulter unten, Kinn offen","Schulter hoch zum Kinn beim Durchstrecken"],["Schlag hängt draußen","Schneller zurück als raus"]]},
 {t:"Der Haken",s:"Lead Hook · 1-2-3",demos:["hook","cross","jab"],
- vids:[{id:"oZOXsO_LN7M",t:"Beginner to Boxer – Abschnitt Haken",c:"Oracle Boxing"}],
+ vids:[{id:"oZOXsO_LN7M",t:"Beginner to Boxer – Abschnitt Haken",c:"Oliver Betts Boxing"}],
  search:["Führhandhaken Technik Boxen","lead hook tutorial boxing beginner"],
  drills:[
  {n:"Aufwärmen",r:3,w:60,p:15,x:20,c:["Hampelmann","Hopserlauf","Rumpfdrehen","1-2 locker"],i:"Rumpf mobilisieren."},
@@ -288,7 +289,7 @@ const BOOT=[
  {n:"Kondition",reps:"3 Durchgänge: 20 Mountain Climbers · 15 Sprungkniebeugen · 30 s Plank",x:40,i:"Rumpf fest."}],
  err:[["Haken wird weit ausgeholt (telegrafiert)","Direkt aus der Deckung – kurzer Weg, Arm 90°"],["Ellbogen hängt tief","Ellbogen auf Höhe der Faust, Unterarm waagerecht"],["Schlaghand fällt beim Haken","Rechte Hand bleibt am Kinn"],["Nur der Arm dreht","Vorderer Fuß dreht ein, Hüfte führt den Schlag"],["Zu weit weg geschlagen","Haken ist ein Nahdistanzschlag – nach dem 1-2 bist du nah"]]},
 {t:"Verteidigung",s:"Block · Slip · Konter",demos:["block","slip","step"],
- vids:[{id:"2pG_tEmLej4",t:"3 Footwork Drills für Boxen & Kickboxen",c:"FightCamp"}],
+ vids:[{id:"2pG_tEmLej4",t:"3 Beginner Footwork Drills",c:"FightCamp"}],
  search:["Slip Abtauchen Boxen Anfänger","boxing slip tutorial beginner"],
  drills:[
  {n:"Aufwärmen",r:3,w:60,p:15,x:20,c:["Hampelmann","Hopserlauf","Nacken locker","1-2-3 locker"],i:"Puls hoch."},
@@ -299,7 +300,7 @@ const BOOT=[
  {n:"Kondition",reps:"3 × 2 min Seilspringen (oder Hopserlauf) · 1 min Pause",x:40,i:"Leicht auf den Fußballen."}],
  err:[["Slip zu groß, Oberkörper kippt weg","Nur so weit, dass der Kopf aus der Linie ist – ein paar Zentimeter"],["Augen zu / Blick zum Boden","Augen immer beim Gegner"],["Hände fallen beim Slip","Deckung bleibt oben – Slip ist Kopf, nicht Arme"],["Slip nur aus dem Nacken","Aus Knie und Hüfte – Rücken bleibt gerade"],["Nach Defense kein Konter","Jede Verteidigung endet mit einem Schlag"]]},
 {t:"Uppercuts & Roll",s:"5 · 6 · U-Bewegung",demos:["upper","roll","hook"],
- vids:[{id:"oZOXsO_LN7M",t:"Beginner to Boxer – Defense & Flow",c:"Oracle Boxing"}],
+ vids:[{id:"oZOXsO_LN7M",t:"Beginner to Boxer – Defense & Flow",c:"Oliver Betts Boxing"}],
  search:["Uppercut Technik Boxen","boxing roll under hook tutorial"],
  drills:[
  {n:"Aufwärmen",r:3,w:60,p:15,x:20,c:["Hampelmann","Kniebeugen","Hüftkreisen","1-2-3 locker"],i:"Beine aktivieren."},
@@ -422,7 +423,7 @@ function complete(i,j,silent){const k=key(i,j);if(ST.done[k])return;const day=da
 /* ============ MISSIONEN ============ */
 const MIS=[["200 Jabs im Schattenboxen",25,"box"],["5 Runden Schattenboxen à 2 min",30,"box"],["100 Schläge nur auf den Körper (Schatten/Sack)",25,"box"],["30 Sprawls über den Tag verteilt",25,"mma"],["50 Teeps (je Seite 25)",25,"mma"],["20 Shot-Eingänge in Zeitlupe",25,"mma"],["30 Wurf-Eingänge (je Seite 15)",25,"sambo"],["Griffkraft: 3 × max. hängen/Handtuch halten",25,"sambo"],["15 Fallschule-Rollen (nur auf weichem Boden)",20,"sambo"],
 ["50 Liegestütze über den Tag",25],["100 Kniebeugen über den Tag",25],["3 × 1 min Plank",20],["10 min Seilspringen/Hopserlauf",25],["10 min Mobility",15],["2,5 Liter Wasser trinken",10],["7+ Stunden Schlaf",10],["Proteinreich essen (zu jeder Mahlzeit)",10],["Ein Technik-Video ansehen und 10 min nachmachen",20],["1 Runde Schattenboxen filmen + Fehler-Check",30],["Tabata: 8 × 20 s Vollgas",25]];
-function todayMis(){const t=today();let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;const disc=ST.prog?.cfg?.disc||["box","kraft"];
+function todayMis(){const t=today();let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;const disc=(ST.prog&&ST.prog.cfg&&ST.prog.cfg.disc)||["box","kraft"];
  const pool=MIS.map((m,i)=>[m,i]).filter(([m])=>!m[2]||disc.includes(m[2])),o=[];
  while(o.length<3&&pool.length){h=(h*1103515245+12345)>>>0;o.push(pool.splice(h%pool.length,1)[0])}return o}
 /* ============ VIEWS ============ */
@@ -490,7 +491,7 @@ function vStretch(){const D=ST.str.dur;
  <div class="row"><button class="btn" data-a="sgo" data-v="${k}">▶ Start</button><button class="btn g" data-a="sgo" data-v="${k}" data-tv="1">📺 TV</button></div></div>`).join("")}
  <p class="note">↔ = beide Seiten, je volle Zeit. Dehnen bis zu einem leichten Ziehen (etwa 6 von 10), nicht wippen, ruhig weiteratmen. Schmerz = sofort lockerer.</p>`}
 let exF=null;
-function vExam(){const disc=ST.prog?.cfg?.disc||["box","mma","sambo","kraft"];exF=exF&&EXAM[exF]?exF:disc[0];
+function vExam(){const disc=(ST.prog&&ST.prog.cfg&&ST.prog.cfg.disc)||["box","mma","sambo","kraft"];exF=exF&&EXAM[exF]?exF:disc[0];
  return`<button class="back" data-a="tab" data-v="prof">← Profil</button><h2 class="d">Technikprüfungen</h2><p class="note">Pro Disziplin 3 Stufen. Führe jede Anforderung aus, film dich am besten dabei und hake nur ehrlich ab. Die nächste Stufe wird nach dem Bestehen freigeschaltet. Partner-Punkte bestätigt dein Trainer im Verein.</p>
  <div class="chips">${Object.keys(EXAM).map(k=>`<button class="chip ${exF==k?"on":""}" data-a="exf" data-v="${k}">${DISC[k]}</button>`).join("")}</div>
  ${EXAM[exF].map((st,si)=>{const k=exF+"-"+si,pass=ST.exam[k],lock=si>0&&!ST.exam[exF+"-"+(si-1)],ch=ST.ec[k]||[];
@@ -505,7 +506,7 @@ function vTests(){
  <div class="row" style="margin-top:8px"><input class="kg" type="number" inputmode="decimal" id="t_${id}" placeholder="${u}"><button class="btn s" data-a="tsave" data-v="${id}">Speichern</button></div></div>`}).join("")}`}
 function vTimer(){return`<h2 class="d">Rundentimer</h2><div class="card"><div class="g3">
  <label class="f">Runden<input type="number" id="tR" value="${tF.r}" min="1" max="30"></label><label class="f">Runde (s)<input type="number" id="tW" value="${tF.w}" min="5"></label><label class="f">Pause (s)<input type="number" id="tP" value="${tF.p}" min="0"></label></div>
- <label class="f">Sprachansagen<select id="tC"><option value="box">Box-Kombis</option><option value="mma">MMA-Kombis</option><option value="sambo">Sambo-Ansagen</option><option value="">Keine Kombis</option></select></label>
+ <label class="f">Sprachansagen<select id="tC">${[["box","Box-Kombis"],["mma","MMA-Kombis"],["sambo","Sambo-Ansagen"],["","Keine Kombis"]].map(o=>`<option value="${o[0]}" ${tF.c==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label>
  <div class="chips" style="margin-top:12px">${[["Boxen 3×3",3,180,60],["Anfänger 6×2",6,120,60],["MMA 3×5",3,300,60],["Sambo 3×5",3,300,60],["Tabata",8,20,10],["HIIT 10×40/20",10,40,20]].map(p=>`<button class="chip" data-a="preset" data-v="${p.slice(1).join(",")}">${p[0]}</button>`).join("")}</div>
  <div class="row"><button class="btn" data-a="free">▶ Start</button><button class="btn g" data-a="free" data-tv="1">📺 TV-Vollbild</button></div></div>
  <p class="note">Gong = Rundenstart/-ende · 3 Pieptöne = noch 10 s. Läuft offline, Display bleibt (wenn unterstützt) an.</p>`}
@@ -519,7 +520,7 @@ function vProf(){const L=lvl(ST.xp);
  <h2 class="d">Installieren</h2><div class="card note">${inst?`<button class="btn s" data-a="install">App installieren</button><br><br>`:""}<b>iPhone:</b> in Safari öffnen → Teilen → „Zum Home-Bildschirm“.<br><b>PC (Chrome/Edge):</b> Installieren-Symbol in der Adressleiste.<br><b>Fernseher:</b> im TV-Browser öffnen, oder Handy/PC per AirPlay/Chromecast/HDMI spiegeln und „📺 TV-Modus“ nutzen.</div>
  <h2 class="d">Sicherung</h2><div class="card"><p class="note">Fortschritt liegt nur auf diesem Gerät. Für ein anderes Gerät: Code kopieren und dort einfügen.</p>
  <div class="row" style="margin:8px 0"><button class="btn g s" data-a="exp">Backup-Code anzeigen</button><button class="btn g s" data-a="imp">Backup einfügen</button><button class="btn g s" data-a="reset" id="rst">Alles zurücksetzen</button></div><textarea id="bk" rows="4" class="hide"></textarea><div class="row"><button class="btn s hide" id="bkGo" data-a="impGo">Importieren</button><button class="btn s g hide" id="bkCp" data-a="copy">Kopieren</button></div></div>
- <p class="note">Die eingebundenen Videos wurden am 01.12.2026 per Websuche auf Existenz und Thema geprüft. 🔎-Links öffnen eine YouTube-Suche.</p>
+ <p class="note">Alle eingebundenen Videos wurden am 01.12.2026 per YouTube-Abfrage auf Existenz geprüft (Titel und Kanal stimmen). 🔎-Links öffnen eine YouTube-Suche.</p>
  <p class="note">Hinweis: Bei Schmerzen in Gelenken oder Rücken pausieren. Mit Boxsack immer Bandagen + Handschuhe.</p>`}
 const fmt=s=>s>=60?(s%60?Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+" min":s/60+" min"):s+" s";
 /* ============ AUDIO ============ */
@@ -527,11 +528,11 @@ let AC;function beep(f=660,d=.2,n=1){try{AC=AC||new(window.AudioContext||window.
 const snd=d=>d.calm||d.act?(beep(880,.18),beep(1320,.18)):bell();
 const bell=()=>{beep(1200,.5);beep(900,.5);try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}};
 const NUM={1:"eins",2:"zwei",3:"drei",4:"vier",5:"fünf",6:"sechs"};
-function say(t){if(!ST.set.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/(\d)(?![\d,.]*\s*(s|min|kg|m)\b)/g,m=>" "+NUM[m]+" ").replace(/[-→+!·]/g," "));u.lang="de-DE";u.rate=1.1;speechSynthesis.speak(u)}catch(e){}}
+function say(t){if(!ST.set.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/\b[1-6]\b/g,m=>" "+NUM[m]+" ").replace(/[-→+!·]/g," "));u.lang="de-DE";u.rate=1.1;speechSynthesis.speak(u)}catch(e){}}
 /* ============ PLAYER (geführtes Training, Einzel-Übung, Timer) ============ */
 let P=null,WL=null;const hf=()=>!!(ST.set.hf||(P&&P.o.tv));
 const setT=d=>{const m=String(d.reps||"").match(/^(\d+)\s*s/);return m?+m[1]+10:String(d.reps||"").length>14?240:45};
-async function play(items,o={}){beep(1,.01);P={q:items,qi:0,paused:false,o};$("pl").classList.remove("hide");document.body.style.overflow="hidden";
+async function play(items,o={}){beep(1,.01);P={q:items,qi:0,paused:false,o};$("pl").classList.remove("hide");try{$("bNext").focus()}catch(e){}document.body.style.overflow="hidden";
  if(o.tv)fs(true);try{WL=await navigator.wakeLock.request("screen")}catch(e){}load();clearInterval(P.iv);P.iv=setInterval(tick,1000)}
 function load(){const it=P.q[P.qi],d=it.d;P.phase="prep";P.left=d.calm||d.act?(P.qi?5:8):P.qi?15:10;P.round=1;P.set=1;P.next=2;
  $("pDemo").innerHTML=d.ex&&EXM[d.ex].demo?fig(EXM[d.ex].demo):"";$("pC").textContent="";
@@ -540,8 +541,9 @@ function draw(){if(!P)return;const it=P.q[P.qi],d=it.d,nx=P.q[P.qi+1];
  $("pl").className=P.phase=="work"||P.phase=="set"?"work":P.phase=="rest"?"rest":"";
  $("pN").textContent=d.n;$("pR").textContent=(P.q.length>1?"Übung "+(P.qi+1)+"/"+P.q.length:"")+(d.side?" · Seite "+P.round+"/2":d.calm||d.act?"":(P.q.length>1?" · ":"")+(d.r?"Runde "+P.round+"/"+d.r:"Satz "+P.set+"/"+(d.sets||1)));
  $("pPh").textContent=({prep:d.calm||d.act?"GLEICH GEHT’S LOS":"BEREIT",work:d.calm?"HALTEN":d.act?"LOS":"KÄMPFEN",rest:d.side?"SEITE WECHSELN":"PAUSE",set:"SATZ "+P.set}[P.phase])+(P.paused?" ⏸":"");
- $("pT").textContent=P.phase=="set"?(d.reps||"Los"):Math.floor(P.left/60)+":"+String(P.left%60).padStart(2,"0");
- $("pT").style.fontSize=P.phase=="set"&&String(d.reps).length>5?"clamp(48px,12vw,140px)":"";
+ const lg=String(d.reps||"").length>14;$("pI").textContent=(P.phase=="set"&&lg?d.reps+" — ":"")+(d.i||"");
+ $("pT").textContent=P.phase=="set"?(lg||!d.reps?"LOS":d.reps):Math.floor(P.left/60)+":"+String(P.left%60).padStart(2,"0");
+ $("pT").style.fontSize=P.phase=="set"&&!lg&&String(d.reps).length>5?"clamp(48px,12vw,140px)":"";
  $("bNext").textContent=P.phase=="set"?"Satz fertig ✓":"Weiter ⏭";$("pB").style.width=(P.qi/P.q.length*100)+"%";
  $("pC").style.fontSize=P.phase=="set"?"clamp(16px,2.6vw,30px)":"";if(P.phase=="set")$("pC").textContent=hf()?"automatisch weiter in "+Math.floor(P.left/60)+":"+String(P.left%60).padStart(2,"0"):"";
  $("pX").textContent=nx?"Danach: "+nx.d.n:"";
@@ -562,7 +564,7 @@ function adv(){const d=P.q[P.qi].d;
 function fin(){const it=P.q[P.qi];if(it.i!=null)complete(it.i,it.j,true);P.qi++;
  if(P.qi<P.q.length)load();else{const cb=P.o.done;$("pC").textContent="GESCHAFFT!";$("pPh").textContent="FERTIG";say("Training beendet. Stark!");save();setTimeout(()=>{stop();cb&&cb()},1800)}}
 function stop(){if(P)clearInterval(P.iv);P=null;$("pl").classList.add("hide");document.body.style.overflow="";try{speechSynthesis.cancel()}catch(e){}try{WL&&WL.release()}catch(e){}fs(false);save();render()}
-function fs(on){try{if(on&&!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>{});ST.tvU=1;checkAch()}else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+function fs(on){try{if(on&&!document.fullscreenElement){{const rf=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(rf){const r=rf.call(document.documentElement);if(r&&r.catch)r.catch(()=>{})}}ST.tvU=1;checkAch()}else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}}
 let stopArm=0;
 /* ============ AKTIONEN ============ */
 const A={
@@ -598,7 +600,7 @@ const A={
  exp:()=>{$("bk").classList.remove("hide");$("bk").value=btoa(unescape(encodeURIComponent(JSON.stringify(ST))));$("bkCp").classList.remove("hide")},
  imp:()=>{$("bk").classList.remove("hide");$("bk").value="";$("bk").placeholder="Backup-Code hier einfügen";$("bkGo").classList.remove("hide")},
  impGo:()=>{try{ST=Object.assign(DEF(),JSON.parse(decodeURIComponent(escape(atob($("bk").value.trim())))));PC=null;save();toast("Backup geladen ✓");render()}catch(e){toast("Code ungültig")}},
- copy:()=>{navigator.clipboard?.writeText($("bk").value).then(()=>toast("Kopiert ✓"),()=>{$("bk").select()})},
+ copy:()=>{try{navigator.clipboard.writeText($("bk").value).then(()=>toast("Kopiert ✓"),()=>{$("bk").select()})}catch(e){$("bk").select()}},
  reset:b=>{if(b.dataset.arm){ST=DEF();PC=null;save();render();toast("Zurückgesetzt")}else{b.dataset.arm=1;b.textContent="Sicher? Nochmal tippen";setTimeout(()=>{b.dataset.arm="";b.textContent="Alles zurücksetzen"},3000)}},
  pPause:()=>{if(!P)return;P.paused=!P.paused;$("bPause").textContent=P.paused?"Weiter ▶":"Pause";draw()},
  pNext:()=>{if(!P)return;if(P.phase=="set")adv();else{P.left=0;adv()}},
