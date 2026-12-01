@@ -10,9 +10,9 @@ print('dist/index.html gebaut')
 
 # Service Worker mit vollständiger Offline-Dateiliste
 import glob
-core=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","favicon-32.png"]+sorted(os.path.relpath(p,'dist').replace(os.sep,'/') for p in glob.glob('dist/assets/*') if not p.endswith('og-share.jpg'))+sorted(os.path.relpath(p,'dist').replace(os.sep,'/') for p in glob.glob('dist/fonts/*'))
+core=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","favicon-32.png"]+sorted(os.path.relpath(p,'dist').replace(os.sep,'/') for p in glob.glob('dist/assets/*')+glob.glob('dist/assets/coach/*') if os.path.isfile(p) and not p.endswith('og-share.jpg') and '/ref-' not in p.replace(os.sep,'/'))+sorted(os.path.relpath(p,'dist').replace(os.sep,'/') for p in glob.glob('dist/fonts/*'))
 sw=open('dist/sw.js',encoding='utf-8').read()
 import json
-sw=re.sub(r'const C="[^"]*",CORE=\[.*?\];','const C="cfa-v8",CORE='+json.dumps(core)+';',sw,count=1,flags=re.S) if False else sw
-open('dist/sw.js','w',encoding='utf-8').write(re.sub(r'const C="[^"]*",CORE=\[.*?\];',lambda m:'const C="cfa-v8",CORE='+json.dumps(core)+';',sw,count=1,flags=re.S))
+sw=re.sub(r'const C="[^"]*",CORE=\[.*?\];','const C="cfa-v9",CORE='+json.dumps(core)+';',sw,count=1,flags=re.S) if False else sw
+open('dist/sw.js','w',encoding='utf-8').write(re.sub(r'const C="[^"]*",CORE=\[.*?\];',lambda m:'const C="cfa-v9",CORE='+json.dumps(core)+';',sw,count=1,flags=re.S))
 print('sw.js:',len(core),'Dateien')

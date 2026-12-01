@@ -536,16 +536,68 @@ function vplay(id){if(!/^[\w-]{11}$/.test(id))return;$("vm").classList.remove("h
  $("vml").href="https://www.youtube.com/watch?v="+id;try{$("vclose").focus()}catch(e){}}
 function vclose(){$("vmf").innerHTML="";$("vm").classList.add("hide")}
 /* --- Coaches (3 Auswahlmöglichkeiten; Stimme sofort, Avatar/3D vorbereitet) --- */
-const COACHES=[{id:"haupt",n:"Haupttrainerin",r:"Blond · Technik & Coaching",v:"f",pt:1.12,rt:1.08,i:"H"},{id:"trainerin",n:"Trainerin",r:"Schwarzhaarig · Kondition & Mobilität",v:"f",pt:1.0,rt:1.12,i:"T"},{id:"boxer",n:"Boxtrainer",r:"Männlich · Boxen & Kampfsport",v:"m",pt:.8,rt:1.02,i:"B"}];
+const COACHES=[{id:"haupt",nm:"Sofia",art:"deine",n:"Haupttrainerin",r:"Technik & Coaching",v:"f",vi:0,pt:1.12,rt:1.08,i:"S"},{id:"trainerin",nm:"Mila",art:"deine",n:"Trainerin",r:"Kondition & Mobilität",v:"f",vi:1,pt:1.0,rt:1.12,i:"M"},{id:"boxer",nm:"Alex",art:"dein",n:"Boxtrainer",r:"Boxen & Kampfsport",v:"m",vi:0,pt:.8,rt:1.02,i:"A"}];
 const coach=()=>COACHES.find(c=>c.id==ST.coach)||COACHES[0];
 const COACH_ASSETS={avatar:"assets/coach/{id}.webp",glb:"assets/coach/{id}/{anim}.glb"};/* vorbereitet – Dateien folgen von ChatGPT */
-function coachV(u){const c=coach();try{u.pitch=c.pt;u.rate=Math.min(1.4,(u.rate||1)*c.rt/1.1);const vs=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));if(vs.length){const f=/(anna|petra|marlene|vicki|katja|helena|female|weiblich|sabine|hedda|google deutsch)/i,m=/(markus|hans|stefan|male|männlich|martin|yannick|jonas|florian|conrad|stefan)/i,pick=vs.find(v=>(c.v=="f"?f:m).test(v.name));if(pick)u.voice=pick;else if(!u.voice)u.voice=vs[0]}}catch(e){}}
-const coachIntro=()=>"Hier ist deine "+coach().n+". Los geht's.";
-const COACH_IMG={};/* Coach-ID → true, sobald assets/coach/<id>.webp geliefert und eingecheckt ist */
+const COACH_IMG={haupt:1,trainerin:1,boxer:1};/* Coach-ID → true, sobald assets/coach/<id>.webp geliefert und eingecheckt ist */
 function coachAv(c,sz){return`<span class="cav" style="width:${sz}px;height:${sz}px"><b>${c.i}</b>${COACH_IMG[c.id]?`<img src="assets/coach/${c.id}.webp" alt="">`:""}</span>`}
-function coachCard(){const c=coach(),n=Object.keys(PZ).length;return`<div class="card"><h3>Dein Coach</h3><div class="coaches">${COACHES.map(x=>`<button class="coach ${x.id==c.id?"on":""}" data-a="coach" data-v="${x.id}">${coachAv(x,56)}<b>${x.n}</b><small>${x.r}</small></button>`).join("")}</div>
- <p class="note" style="margin-top:8px">Der Coach spricht dich durchs Training. Stimme und Sprechtempo ändern sich sofort; welche Stimmen es gibt, hängt von deinem Gerät ab.</p><div class="row" style="margin-top:6px"><button class="btn g s" data-a="coachtest">Stimme testen</button></div>
- <p class="note" style="margin-top:8px">✔ Aktiv: ${n} Bewegungen als Animation. ⏳ Vorbereitet (noch nicht aktiv): Coach-Portraits und 3D-Animationen – Dateien liefert ChatGPT.</p></div>`}
+/* ================= RELEASE 4 – Coaches Sofia · Mila · Alex, Stimmen, 3D-Prototyp ================= */
+const CF=/(anna|petra|marlene|vicki|katja|helena|female|weiblich|sabine|hedda|google deutsch|steffi|yvonne|amira|seraphina|ingrid|elke|claudia|vivian|leni|birgit)/i,CMr=/(markus|hans|stefan|male|männlich|martin|yannick|jonas|florian|conrad|killian|bernd|reed|daniel|dieter|christoph|michael|thomas)/i,CQ=/(natural|online|neural|premium|enhanced|siri)/i;
+function deVoices(){try{return speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang)).sort((a,b)=>(CQ.test(b.name)?1:0)-(CQ.test(a.name)?1:0))}catch(e){return[]}}
+function coachVoice(c){const vs=deVoices();if(!vs.length)return null;const L=vs.filter(v=>(c.v=="f"?CF:CMr).test(v.name));if(L.length)return L[Math.min(c.vi||0,L.length-1)];
+ if(c.v=="m"){const O=vs.filter(v=>!CF.test(v.name));if(O.length)return O[0]}return vs[Math.min(c.vi||0,vs.length-1)]}
+function coachV(u){const c=coach();try{u.pitch=c.pt;u.rate=Math.min(1.4,(u.rate||1)*c.rt/1.1);const v=coachVoice(c);if(v)u.voice=v}catch(e){}}
+const coachIntro=()=>"Hier ist "+coach().nm+", "+coach().art+" "+coach().n+". Los geht's.";
+function coachVoiceInfo(){const c=coach(),v=coachVoice(c);return v?v.name+" ("+v.lang+")":"keine deutsche Systemstimme gefunden – Standardstimme des Geräts"}
+function coachCard(){const c=coach(),n=Object.keys(PZ).length;return`<div class="card"><h3>Dein Coach</h3><div class="coaches">${COACHES.map(x=>`<button class="coach ${x.id==c.id?"on":""}" data-a="coach" data-v="${x.id}" aria-label="${x.nm}, ${x.n}"><img class="ccard" src="assets/coach/${x.id}-card.webp" alt="${x.nm}"><b>${x.nm}</b><small>${x.n}</small></button>`).join("")}</div>
+ <div class="cprof"><img class="cfull" src="assets/coach/${c.id}-full.webp" alt="${c.nm}"><div><b style="font-size:18px">${c.nm}</b><div class="mut">${c.n} · ${c.r}</div><p class="note" style="margin-top:8px">Stimme: ${esc(coachVoiceInfo())}. Welche deutschen Stimmen es gibt, hängt von deinem Gerät ab (Tempo und Tonhöhe sind pro Coach unterschiedlich).</p><div class="row" style="margin-top:6px"><button class="btn g s" data-a="coachtest">Stimme testen</button></div></div></div>
+ <img class="ctv" src="assets/coach/${c.id}-tv.webp" alt="${c.nm}">
+ <p class="note" style="margin-top:8px">✔ Aktiv: ${n} Bewegungen als Animation, Coach-Portraits, Stimmen. ⏳ Noch nicht aktiv: fotorealistische 3D-Modelle von Mila und Alex.</p></div>${coach3d()}`}
+/* --- 3D-Prototyp (Sofia): eigener Mini-Renderer, keine Fremdbibliothek, keine Fremd-Assets --- */
+const C3={skin:"#d9a074",hair:"#e9cd85",top:"#17171a",acc:"#e0242f"};
+const K3L=[["squat","Kniebeuge"],["pushup","Liegestütz"],["plank","Plank"],["lunge","Ausfallschritt"],["jj","Hampelmann"]];
+let K3="squat",YAW3=.6,AUTO3=true,PA3=false,T3=0,DR3=null,L3=0;const C3C={};
+function p3(F){const f=F.v=="f",P=f?poseF(F):pose(F),w=(q,z)=>f?[0,-q[1],q[0]]:[q[0],-q[1],z],o=[w(P.p0,0),w(P.mid,0),w(P.sh,0),w(P.hd,0)];
+ for(let i=0;i<2;i++){const s=i?-1:1;P.arm[i].forEach(q=>o.push(w(q,s*11)))}
+ for(let i=0;i<2;i++){const s=i?-1:1;P.leg[i].forEach(q=>o.push(w(q,s*7)))}return o}
+function c3d(k){if(!C3C[k]){const A=PZ[k].f.map(p3);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y1=0;A.forEach(a=>a.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[2]);z1=Math.max(z1,p[2]);y1=Math.max(y1,p[1])}));C3C[k]={A,cx:(x0+x1)/2,cz:(z0+z1)/2,r:Math.max(x1-x0,z1-z0)+34,h:y1+30}}return C3C[k]}
+function pz3(k,t){const D=c3d(k),A=D.A,n=A.length;if(n==1)return A[0];const u=((t/(PZ[k].dur||2.4))%1)*n,i=Math.floor(u),f=u-i,e=f*f*(3-2*f),a=A[i%n],b=A[(i+1)%n];return a.map((p,j)=>[p[0]+(b[j][0]-p[0])*e,p[1]+(b[j][1]-p[1])*e,p[2]+(b[j][2]-p[2])*e])}
+const HX={};function shd(h,zv){const k=Math.max(.62,Math.min(1.08,.84+zv/300));let c=HX[h];if(!c){c=HX[h]=[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}return"rgb("+Math.min(255,Math.round(c[0]*k))+","+Math.min(255,Math.round(c[1]*k))+","+Math.min(255,Math.round(c[2]*k))+")"}
+function draw3(cv,ts){const dt=L3?Math.min(.05,(ts-L3)/1000):0;L3=ts;if(!PA3)T3+=dt;if(AUTO3&&!DR3)YAW3+=dt*.5;
+ const k=K3,D=c3d(k),J=pz3(k,T3),W=cv.width,Hh=cv.height,SC=Math.min(Hh*.8/D.h,W*.92/D.r,6.5),GY=Hh*.88,ctx=cv.getContext("2d"),cy=Math.cos(YAW3),sy=Math.sin(YAW3),cp=Math.cos(.14),sp=Math.sin(.14);
+ const pr=p=>{const x=p[0]-D.cx,z=p[2]-D.cz,xr=x*cy+z*sy,zr=-x*sy+z*cy,yv=p[1]*cp-zr*sp,zv=p[1]*sp+zr*cp,kk=520/(520-zv);return[W/2+xr*kk*SC,GY-yv*kk*SC,zv,kk*SC]};
+ ctx.clearRect(0,0,W,Hh);const g=ctx.createLinearGradient(0,0,0,Hh);g.addColorStop(0,"#0c0c0f");g.addColorStop(1,"#1a1a1f");ctx.fillStyle=g;ctx.fillRect(0,0,W,Hh);
+ ctx.strokeStyle="#2c2c33";ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.2832,q=pr([D.cx+Math.cos(a)*70,0,D.cz+Math.sin(a)*70]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.stroke();
+ const q0=pr([J[0][0],0,J[0][2]]);ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();ctx.ellipse(q0[0],q0[1],34*q0[3]/1,9*q0[3],0,0,6.3);ctx.fill();
+ const L=[],cap=(a,b,r1,r2,col,z)=>{const A=pr(a),B=pr(b),zm=z==null?(A[2]+B[2])/2:z;L.push({z:zm,i:L.length,f:()=>{const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.sqrt(dx*dx+dy*dy)||1,nx=-dy/d,ny=dx/d,ra=r1*A[3],rb=r2*B[3];ctx.fillStyle=shd(col,zm);ctx.beginPath();ctx.moveTo(A[0]+nx*ra,A[1]+ny*ra);ctx.lineTo(B[0]+nx*rb,B[1]+ny*rb);ctx.lineTo(B[0]-nx*rb,B[1]-ny*rb);ctx.lineTo(A[0]-nx*ra,A[1]-ny*ra);ctx.closePath();ctx.fill();ctx.beginPath();ctx.arc(A[0],A[1],ra,0,6.3);ctx.fill();ctx.beginPath();ctx.arc(B[0],B[1],rb,0,6.3);ctx.fill()}});return zm},
+ lp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],dot=(p,r,col,z)=>{const A=pr(p);L.push({z:z==null?A[2]:z,i:L.length,f:()=>{ctx.fillStyle=shd(col,A[2]);ctx.beginPath();ctx.arc(A[0],A[1],r*A[3],0,6.3);ctx.fill()}})};
+ const [p0,mid,sh,hd]=J,fv=PZ[k].f[0].v=="f",ax=sh[0]-p0[0],ay=sh[1]-p0[1],al=Math.sqrt(ax*ax+ay*ay)||1,n=fv?[1,0,0]:[ay/al,-ax/al,0],s=C3;
+ /* Beine: Oberschenkel mit Shorts-Anteil, Schienbein, Fuß */
+ for(let i=0;i<2;i++){const b=10+i*3,H=J[b],K=J[b+1],A=J[b+2],z=(pr(H)[2]+pr(K)[2])/2;cap(H,K,6.4,4.8,s.skin);cap(H,lp(H,K,.5),7,6.2,s.top,z+.01);cap(K,A,4.6,3.2,s.skin);cap(A,[A[0]+10,A[1]-1.5,A[2]],3.1,2.6,s.skin)}
+ cap(J[10],J[13],6.4,6.4,s.top);
+ /* Rumpf: Shorts, Bauch, Top mit rotem Logo */
+ const t1=lp(p0,sh,.28),t2=lp(p0,sh,.5);cap(p0,t1,8.6,8.4,s.top);cap(t1,t2,8,8.4,s.skin);cap(t2,sh,8.6,9.2,s.top);cap(J[4],J[7],4.6,4.6,s.top);
+ const lg=lp(p0,sh,.74);dot([lg[0]+n[0]*9.4,lg[1]+n[1]*9.4,lg[2]],2.1,s.acc);
+ /* Arme: Oberarm, Unterarm, schwarze Handwickel */
+ for(let i=0;i<2;i++){const b=4+i*3,S=J[b],E=J[b+1],Wr=J[b+2],z=(pr(S)[2]+pr(E)[2])/2;cap(S,E,4.2,3.4,s.skin);cap(E,Wr,3.4,2.9,s.skin);cap(lp(E,Wr,.55),Wr,3.6,3.3,s.top,pr(Wr)[2]+.01);dot(Wr,3.5,s.top,pr(Wr)[2]+.02)}
+ /* Kopf, Haare, Pferdeschwanz */
+ cap(sh,hd,3.4,3.2,s.skin);dot(hd,8.4,s.skin);
+ dot([hd[0]-n[0]*2.4,hd[1]+1.4,hd[2]-n[2]*2.4],8.9,s.hair,pr([hd[0]-n[0]*2.4,hd[1]+1.4,hd[2]])[2]);
+ const base=[hd[0]-n[0]*6.8,hd[1]+3.6,hd[2]],sw=Math.sin(T3*2.4)*1.6,end=[base[0]-n[0]*4,base[1]-17,base[2]+sw];cap(base,end,3,1.5,s.hair);
+ [-1,1].forEach(e=>dot([hd[0]+n[0]*7.4,hd[1]+1.2,hd[2]+e*2.9],.95,"#222"));
+ L.sort((a,b)=>a.z-b.z||a.i-b.i).forEach(o=>o.f());
+ ctx.fillStyle="#777";ctx.font=Math.round(Hh/26)+"px sans-serif";ctx.fillText("Prototyp · Sofia",10,Hh/17)}
+function loop3(ts){const cv=$("c3d");if(cv&&cv.isConnected){try{draw3(cv,ts)}catch(e){}}else L3=0;requestAnimationFrame(loop3)}
+function coach3d(){const z=PZ[K3],t=tipsOf(K3);return`<div class="card" id="c3card"><h3>3D-Prototyp: Sofia</h3><div class="chips">${K3L.map(x=>`<button class="chip ${x[0]==K3?"on":""}" data-a="p3k" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
+ <canvas id="c3d" width="640" height="720" aria-label="3D-Ansicht von Sofia: ${esc(z.n)}"></canvas>
+ <div class="row"><button class="btn g s" data-a="p3r">${AUTO3?"⟳ Drehung aus":"⟳ Drehung an"}</button><button class="btn g s" data-a="p3p">${PA3?"▶ Weiter":"⏸ Pause"}</button></div>
+ <p class="note" style="margin-top:6px"><b>${esc(z.n)}:</b> ${esc(t.s)}${t.e?`<br><span class="de">Typischer Fehler: ${esc(t.e)}</span>`:""}</p>
+ <p class="note">Ziehen = drehen. Ehrlich gesagt: eine <b>stilisierte 3D-Figur</b> in Sofias Outfit (kein fotorealistisches Modell). Die Bewegung kommt aus denselben Pose-Daten wie die 2D-Demos (eigene Daten, keine Fremdanimation, keine Lizenzfragen). Noch nicht trainerlich abgenommen.</p></div>`}
+document.addEventListener("pointerdown",e=>{if(e.target&&e.target.id=="c3d"){DR3={x:e.clientX};try{e.target.setPointerCapture(e.pointerId)}catch(x){}}});
+document.addEventListener("pointermove",e=>{if(DR3){YAW3+=(e.clientX-DR3.x)*.012;DR3.x=e.clientX}});
+const up3=()=>{DR3=null};document.addEventListener("pointerup",up3);document.addEventListener("pointercancel",up3);
+requestAnimationFrame(loop3);
+
 /* --- Geführtes Training: Phasen, Tipps, Vorschau --- */
 const PHN=["AUFWÄRMEN","HAUPTTRAINING","COOL-DOWN"];
 function phAssign(q){const mainI=q.findIndex(x=>x.d.ex&&x.d.ex!="warm"&&(x.d.r||x.d.sets)&&!x.d.calm&&!x.d.act);q.forEach((x,i)=>{const d=x.d;if(d.ph!=null)return;if(d.ex=="warm")d.ph=0;else if(d.calm||d.act)d.ph=mainI>=0&&i>mainI?2:(mainI<0?-1:0);else d.ph=1});
@@ -680,7 +732,7 @@ function draw(){if(!P)return;const it=P.q[P.qi],d=it.d,nx=P.q[P.qi+1];
  $("pT").style.fontSize=P.phase=="set"&&!lg&&String(d.reps).length>5?"clamp(48px,12vw,140px)":"";
  $("bNext").textContent=P.phase=="set"?"Satz fertig ✓":"Weiter →";$("pB").style.width=(P.qi/P.q.length*100)+"%";
  $("pC").style.fontSize=P.phase=="set"?"clamp(16px,2.6vw,30px)":"";if(P.phase=="set")$("pC").textContent=hf()?"automatisch weiter in "+Math.floor(P.left/60)+":"+String(P.left%60).padStart(2,"0"):"";
- $("pX").textContent="";if(P._nq!==P.qi){P._nq=P.qi;const nk=nx?demoOf(nx.d):null;$("pNx").innerHTML=nx?`<div class="nxc">${nk?`<span class="nxf">${fig(nk)}</span>`:""}<span><small>DANACH</small><b>${esc(nx.d.n)}</b></span></div>`:""}$("pPs").innerHTML=P.ps?PHN.map((n,i)=>`<span class="${d.ph==i?"on":""}">${n}</span>`).join(""):"";$("pCo").textContent="Coach: "+coach().n;
+ $("pX").textContent="";if(P._nq!==P.qi){P._nq=P.qi;const nk=nx?demoOf(nx.d):null;$("pNx").innerHTML=nx?`<div class="nxc">${nk?`<span class="nxf">${fig(nk)}</span>`:""}<span><small>DANACH</small><b>${esc(nx.d.n)}</b></span></div>`:""}$("pPs").innerHTML=P.ps?PHN.map((n,i)=>`<span class="${d.ph==i?"on":""}">${n}</span>`).join(""):"";$("pCo").innerHTML=P.qi?coachAv(coach(),26)+" "+esc(coach().nm)+" · "+esc(coach().n):`<img class="cbn" src="assets/coach/${coach().id}-tv.webp" alt="">`;
  if(d.kg&&P.phase=="set"){const sg=lgSug(d.ex,d.reps,d.dl);$("pX").textContent=(sg&&sg.k?"Heute ca. "+fk(sg.k)+" kg · ":ST.kg[d.ex]?"Gewicht: "+ST.kg[d.ex]+" kg · ":"")+$("pX").textContent}}
 function tick(){if(!P||P.paused||(P.phase=="set"&&!hf()))return;const d=P.q[P.qi].d;P.left--;
  if(P.phase=="work"&&d.c&&d.c.length&&--P.next<=0){const c=d.c[Math.floor(Math.random()*d.c.length)];$("pC").textContent=c;say(c);P.next=d.w<=30?3:Math.max(2,Math.round((4+Math.floor(Math.random()*3))*P.tm))}
@@ -712,7 +764,7 @@ const A={
  bagpre:b=>{const o=bagO(),p={1:{n:4,w:120,p:60,lv:1},2:{n:6,w:180,p:60,lv:2},3:{n:10,w:180,p:60,lv:3}}[b.dataset.v];Object.assign(o,p);ST.bag=o;save();render()},
  bagvoice:()=>{say("Runde eins. Eins, zwei, Block, Eins zwei drei.")},
  bagstart:b=>{const o=bagO(),q=bagQ(o);play(q,{tv:b.dataset.tv,tm:[1.5,1,.65][o.tp-1]||1,done:()=>{trained();ST.st.s++;ST.bagN=(ST.bagN||0)+1;addXP(Math.round(o.n*o.w/12),"Boxsack-/TV-Training");checkAch()}})},
- back:()=>{if(NH.length)history.back();else goBack()},vplay:b=>vplay(b.dataset.v),vclose:()=>vclose(),coach:b=>{ST.coach=b.dataset.v;save();render();say(coachIntro())},coachtest:()=>say(coachIntro()+" Das ist meine Stimme."),
+ back:()=>{if(NH.length)history.back();else goBack()},vplay:b=>vplay(b.dataset.v),vclose:()=>vclose(),coach:b=>{ST.coach=b.dataset.v;save();render();say(coachIntro())},p3k:b=>{K3=b.dataset.v;T3=0;render()},p3r:()=>{AUTO3=!AUTO3;render()},p3p:()=>{PA3=!PA3;render()},coachtest:()=>say(coachIntro()+" Das ist meine Stimme."),
  skopen:b=>{skSel=skSel==b.dataset.v?null:b.dataset.v;render();if(skSel)setTimeout(()=>{const e=$("skd");if(e)e.scrollIntoView(false)},40)},
  skdisc:b=>{skD=b.dataset.v;skSel=null;render()},
  skc:b=>{const id=b.dataset.v,i=+b.dataset.i,s=skG(id),c=s.c||[];s.c=c.includes(i)?c.filter(x=>x!=i):[...c,i];save();skMaster(id);render()},
