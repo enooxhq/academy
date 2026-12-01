@@ -1,4 +1,6 @@
-# Handover bySTANIS – Release 2 (Stand 01.12.2026)
+# Handover bySTANIS – Release 3 (Stand 01.12.2026)
+
+Release 3 steht ganz unten; Release 1/2 bleiben unverändert gültig.
 
 Release 1 (Kraft-Tagebuch, Skill-Tree, Planung 2.0) bleibt unverändert, Release 2 steht darunter.
 
@@ -48,3 +50,35 @@ Playwright/Chrome: 120 Plan-Konfigurationen generieren fehlerfrei; Presets; Trai
 - Trainer-Bestätigung und eigene Videos sind Eingaben des Nutzers, nicht prüfbar.
 - Nur 3 weitere Videos neu verifiziert; weitere Technikvideos bei Bedarf einzeln prüfen und in `EXV` eintragen.
 - Offen: Wochenplanung aus Skill-Tree-Lücken, Export/Import der Fortschritte.
+
+## Release 3 – Coaching & Training Experience (Block `RELEASE 3` in app.js, Quelle r3.js)
+**Funktioniert (getestet)**
+- **Navigation**: „‹ Zurück“ oben links auf allen Unterseiten (Tag, Skill-Tree, Kraft-Tagebuch, Boxsack/TV, Tests, Prüfung, Plan-Assistent). Eigener Verlauf (`NH`) + Browser-/Handy-Zurück (`popstate`). Eingaben bleiben erhalten: Plan-Assistent (`WZ` global) und alle Textfelder (`DRAFT`, wird nach Speichern geleert).
+- **Visuelle Demos für alle Übungen**: neue Pose-Engine (`pose`/`poseF`/`figP`): Gelenkwinkel + Kontakt-IK (Hände/Füße landen auf Boden/Stuhl/Stange), Seiten- und Vorderansicht, Fehlervarianten (rot). 65 Bewegungen in `PZ` (Aufwärmen, Kraft, Kondition, Dehnen, Mobilität). Boxen/MMA/Sambo behalten die handgebauten Figuren (`MOVES`). Zuordnung: `EXD3` (Übung→Demo), `NMD` (Dehnübung→Demo). Test: alle Übungen aller Plan-Konfigurationen und alle 6 Dehnroutinen haben ein Demo.
+- **Wo angezeigt**: Trainingskarten im Tag (Ablauf, typischer Fehler, Tipp), Dehnen-Tab („Übungen ansehen“), Bibliothek, Skill-Tree, Player.
+- **Videos in der App**: Modal mit `youtube-nocookie.com`-Embed, kein automatisches Weiterleiten; „Auf YouTube öffnen“ nur per Klick. Funktioniert nicht offline und nicht, wenn der Videoeigner Einbettung sperrt (dann Link nutzen). Gilt auch für eigene Videos.
+- **Coaches**: 3 auswählbar (Profil): Haupttrainerin (blond), Trainerin (schwarzhaarig), Boxtrainer (männlich). Wirkung heute: Begrüßung, Sprechtempo/Tonhöhe, Stimmenauswahl (nur was das Gerät an deutschen Stimmen bietet – heuristisch nach Stimmname), Anzeige im Player. Namen sind bewusst nur Rollen; Namen/Portraits liefert ChatGPT.
+- **Geführtes Training**: Phasenleiste Aufwärmen · Haupttraining · Cool-down, Ansage beim Phasenwechsel, große Demo + Ablauf/Fehler/Tipp, Vorschau der nächsten Übung (mit Mini-Demo), automatischer Wechsel, TV-Vollbild, Tasten ◀ ▶ ▲ ▼ OK. Layout geprüft: iPhone SE/Landscape, iPad, PC, 1920×1080.
+- Touch-Ziele ≥ 44 px, deutlicher Fokusring (Fernbedienung/Tastatur), Safe-Area-Ränder. Cache `cfa-v8`.
+
+**Vorbereitet, aber NICHT aktiv**
+- Coach-Portraits: `COACH_IMG` (id→true) schaltet `assets/coach/<id>.webp` frei; bis dahin Initiale im Kreis.
+- 3D/GLB: Pfadschema `COACH_ASSETS.glb = assets/coach/{id}/{anim}.glb`; es gibt **keinen** Viewer und keine Animationen. Ein Viewer (z. B. `<model-viewer>`, three.js) müsste lokal eingebunden werden (in dieser Sitzung war npm gesperrt, ein Download der Bibliothek nicht möglich).
+- Die Animationsbibliothek ist coach-unabhängig: ein Schlüssel (`PZ`-Key) = ein Clip. Heute SVG, später GLB-Clip gleichen Namens.
+
+**Kostenlose Werkzeuge (geprüft)**
+- Mixamo: kostenlos mit Adobe-ID, Charaktere und Animationen lizenzfrei für private, kommerzielle und gemeinnützige Projekte nutzbar; die Roh-Dateien dürfen nicht als Datei weiterverteilt werden (Adobe-Hilfe „Mixamo | Common questions“, Adobe-Community-FAQ). Nur humanoide Zweibeiner. Für eine öffentlich ladbare App heißt das: Animationen fest in die App-Dateien einbauen, nicht als freie Download-Sammlung anbieten (rechtlich im Zweifel selbst prüfen).
+- Blender (GPL, kostenlos): Retargeting/Bereinigen und Export als GLB. GLB/glTF ist offenes Format.
+- Keine KI-Abos, keine bezahlten Assets verwendet.
+
+**Bewegungs-Schlüssel der Testbibliothek (65, `PZ`)**: jj, jjx, kniehebe, walk, farmer, rope, mclimb, burpee, pushup, plank, pike, dips, rowh, hollow, glute, bridge, shrimp, standup, grip, hang, pullup, bench, ohp, rdl, bbrow, lunge, squat, bsquat, warm, armkreis, schulterkreis, hueftkreis, rumpfdreh, seitbeuge, cossack, hocke, squatstand, inchworm, lungetwist, wgs, kk, kind, kobra, brustrot, nadel, froschdehn, knie, rueckdreh, hueftheb, oberhinten, wade, tauben, quad, beinschwing, beinseit, schmetter, brustwand, tuerrahmen, schulterquer, trizeps, nacken, handgelenk, wandengel, rueckenlieg, bergsteiger. Fachlich gelten sie als Testanimationen: Winkel sind sorgfältig gewählt, aber nicht trainerlich abgenommen – bei Zweifel vom Trainer prüfen lassen. Bekannte Näherungen: Shrimp zeigt nur das Abdrücken/Anheben der Hüfte (Seitbewegung fehlt), Froschdehnung/Thread-the-Needle/Brustwirbel-Rotation sind Seitenansichts-Annäherungen.
+
+## Was ChatGPT noch liefern muss
+**A. Charakterdateien (je Coach `haupt`, `trainerin`, `boxer`)**
+1. `assets/coach/<id>.webp` – Portrait 512×512, transparenter oder dunkler Hintergrund, bySTANIS-Look (Rot #FF3B55, Schwarz). Danach in app.js `COACH_IMG.<id>=true`.
+2. `assets/coach/<id>/body.png` oder .webp – Ganzkörper 1024×1536 (für Coach-Auswahl/TV-Startbild).
+3. `assets/coach/<id>/model.glb` – humanoid, Mixamo-kompatibles Skelett (Hips/Spine/Arms/Legs), T-Pose, ≤ 30 000 Dreiecke, Texturen eingebettet, ≤ 5 MB, bySTANIS-Trainingskleidung.
+4. Namen + Kurzbeschreibung je Coach (heute nur Rollen).
+**B. Animationen** (GLB, 30 fps, 1,5–3 s, nahtlos loopbar, Root in place, Y-oben, 1 Einheit = 1 m, Dateiname = Schlüssel): Priorität 1 (Testset): squat, pushup, plank, jj, lunge, kniehebe, rdl, hollow, kk, kind. Priorität 2 Boxen: stance, step, jab, cross, hook, upper, slip, roll, block, pivot, body. Priorität 3: alle übrigen `PZ`-Schlüssel (siehe Liste oben) sowie MMA/Sambo-Solo-Techniken (sprawl, shot, teep, kick, knee, breakfall, uchi, shrimp, standup). Zu jeder Animation: kurze Fachbeschreibung (Ablauf, typischer Fehler, Tipp) zur Gegenprüfung mit den Texten in `PZ`.
+**C. Grafiken**: Coach-Auswahlkarten (3×, 600×800), Coach-Banner für TV-Modus (1920×1080, 3×), optionale Prop-Icons (Hantel, Stuhl, Klimmzugstange, Bank), Platzhalter-Ersatz für die Initialen-Kreise.
+**D. Entscheidungen**: Coach-Namen, Sprechstimmen-Wunsch (De, weiblich/männlich; Systemstimmen sind gerätabhängig, eigene Audio-Dateien wären nur mit freier Lizenz möglich), 3D-Viewer-Wahl.
