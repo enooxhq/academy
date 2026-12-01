@@ -138,7 +138,7 @@ const BOOT=/*BOOT*/;
 /* ============ STATE ============ */
 const LS="cfa1",DEF=()=>({xp:0,dates:[],done:{},kg:{},ach:{},mis:{},misN:0,st:{s:0,r:0,m:0},prog:null,hist:[],set:{voice:1,tv:0,hf:0},str:{dur:60,off:{}},exam:{},ec:{},tests:{},rd:{},lg:{},sk:{},pr:0});
 let ST;try{ST=JSON.parse(localStorage.getItem(LS))}catch(e){}
-ST=Object.assign(DEF(),ST||{});ST.st=Object.assign({s:0,r:0,m:0,f:0},ST.st);ST.str=Object.assign({dur:60,off:{}},ST.str);for(const k of ["exam","ec","tests","rd","lg","sk"])ST[k]=ST[k]||{};
+ST=Object.assign(DEF(),ST||{});ST.st=Object.assign({s:0,r:0,m:0,f:0},ST.st);ST.str=Object.assign({dur:60,off:{}},ST.str);for(const k of ["exam","ec","tests","rd","lg","sk","vid","bag"])ST[k]=ST[k]||{};
 try{const o=JSON.parse(localStorage.getItem("boxcamp7"));if(o&&!ST.mig){ST.xp+=o.xp||0;ST.dates=[...new Set([...ST.dates,...(o.dates||[])])];ST.mig=1}}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(ST))}catch(e){}};
 const dk=d=>d.toLocaleDateString("sv"),today=()=>dk(new Date());
@@ -319,15 +319,96 @@ function homeR1(){const ns=nextSkill(),nl=Object.values(ST.lg||{}).reduce((a,h)=
 ACH.push(["pr1","Rekordjäger","Ersten Kraft-Rekord geknackt",s=>(s.pr||0)>=1],["lg10","Protokollant","10 Kraft-Einträge",s=>Object.values(s.lg||{}).reduce((a,h)=>a+h.length,0)>=10],["sk1","Skill sicher","Ersten Skill gemeistert",s=>skM(s)>=1],["sk8","Skill-Meister","8 Skills gemeistert",s=>skM(s)>=8]);
 ATIER.pr1="silber";ATIER.lg10="bronze";ATIER.sk1="bronze";ATIER.sk8="gold";
 
+/* ============ RELEASE 2: Lernprogramme · Fähigkeitsstufen · Videos · Boxsack/TV ============ */
+/* --- Videos: nur geprüfte Metadaten (Titel/Kanal am 01.12.2026 abgefragt) + eigene Links --- */
+Object.assign(EXV,{squat:"nhoikoUEI8U",bsquat:"nhoikoUEI8U",ohp:"8dacy5hjaE8",bench:"gBZkSn-zsD0"});
+const VM={"nhoikoUEI8U":["Learning to Squat | The Starting Strength Method","Starting Strength"],"8dacy5hjaE8":["Learning to Press | The Starting Strength Method","Starting Strength"],"gBZkSn-zsD0":["BEGINNER'S GUIDE TO BENCH PRESS","Kelly Matthews"]};
+Object.keys(VID).forEach(k=>VID[k].forEach(v=>{VM[v[0]]=[v[1],v[2]]}));
+const ytId=u=>{const m=String(u||"").match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:null};
+function vidA(id){const v=EXV[id],o=ST.vid&&ST.vid[id],m=v&&VM[v];let h="";
+ if(v)h+=`<a class="lnk" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">▶ ${m?esc(m[0]):"Geprüftes Video"}${m?` · <span class="note">${esc(m[1])}</span>`:""}</a>`;
+ if(o)h+=`<a class="lnk" href="https://www.youtube.com/watch?v=${o}" target="_blank" rel="noopener">▶ Eigenes Video <span class="note">(von dir, nicht geprüft)</span></a>`;return h}
+function vidAdd(id){const o=ST.vid&&ST.vid[id];return`<details class="lg"><summary><b>${o?"Eigenes Video ändern":"Eigenes Video hinzufügen"}</b></summary><p class="note">YouTube-Link einfügen. Prüfe Kanal und Qualifikation des Trainers selbst – die App kann fremde Videos nicht bewerten.</p><input type="text" id="vid_${id}" placeholder="https://www.youtube.com/watch?v=…" inputmode="url" autocomplete="off"><div class="row" style="margin-top:8px"><button class="btn s" data-a="vidadd" data-v="${id}">Speichern</button>${o?`<button class="btn g s" data-a="vidrm" data-v="${id}">Entfernen</button>`:""}</div></details>`}
+function vidH(id){return`<div class="vids">${vidA(id)}</div><p class="note" style="margin-top:4px">${EXV[id]?"Titel und Kanal des Videos am 01.12.2026 per YouTube-Abfrage geprüft. ":""}🔎 Weitere Videos: <a class="lnk" href="${YTS(EXM[id].q||EXM[id].n)}" target="_blank" rel="noopener">YouTube-Suche</a></p>${vidAdd(id)}`}
+
+/* --- Zusätzliche Technik-Demos (liegende Figuren) --- */
+const LIE={
+ pushup:{u:{b:"16,120 92,100",a:"92,100 92,126",h:[101,94]},d:{b:"16,124 92,118",a:"92,118 84,122 92,126",h:[101,112]},bad:{u:{b:"16,122 55,116 92,100",a:"92,100 92,126",h:[101,94]},d:{b:"16,126 55,124 92,118",a:"92,118 84,122 92,126",h:[101,112]}}},
+ plank:{u:{b:"16,118 92,100",a:"92,100 92,112 80,126",h:[101,94]},bad:{u:{b:"16,124 52,88 92,100",a:"92,100 92,112 80,126",h:[101,94]}}},
+ hollow:{u:{b:"62,124 30,112",a:"30,112 8,104",l:"62,124 108,108",h:[24,116]},d:{b:"62,124 30,118",a:"30,118 8,112",l:"62,124 108,116",h:[24,122]}},
+ bridge:{u:{b:"24,124 62,100 84,102",a:"24,124 40,124",l:"84,102 92,124",h:[16,120]},d:{b:"24,124 62,122 84,114",a:"24,124 40,124",l:"84,114 92,124",h:[16,120]}},
+ rowh:{u:{b:"16,124 92,98",a:"92,98 92,70",h:[101,92]},d:{b:"16,124 92,114",a:"92,114 92,70",h:[101,108]}}};
+const M2={pushup:{t:"Liegestütz",d:"Körper bleibt ein Brett, Ellbogen ~45°, Brust bis kurz über den Boden."},plank:{t:"Plank",d:"Unterarme am Boden, Körper in einer Linie, Po und Bauch fest."},hollow:{t:"Hollow Hold",d:"Unterer Rücken am Boden, Schultern und gestreckte Beine leicht angehoben."},bridge:{t:"Hüftbrücke",d:"Schultern am Boden, Hüfte explosiv nach oben, Po fest."},rowh:{t:"Rudern (Tisch)",d:"Körper gerade, Brust zur Kante ziehen, Schulterblätter zusammen."},
+ lunge:{t:"Ausfallschritt",d:"Großer Schritt, Oberkörper aufrecht, vorderes Knie über dem Fuß.",FL:["55,80 70,101 74,126","55,80 80,100 84,126"],BL:["55,80 46,102 36,126","55,80 40,112 22,126"],g:["0 0","0 10","0 0"]}};Object.keys(M2).forEach(k=>{if(!MOVES[k])MOVES[k]=M2[k]});
+["pushup","plank","hollow","bridge","rowh","lunge"].forEach(k=>{if(EXM[k]&&!EXM[k].demo)EXM[k].demo=k});if(EXM.bridge)EXM.bridge.demo="bridge";
+function figL(k,bad){const m=LIE[k],S=bad&&m.bad?m.bad:m,u=S.u,d=S.d||u,col=bad?"#ff7a8a":"#ddd",v=(a,b)=>a+";"+b+";"+a,anim=(p,p2)=>d===u?"":`<animate attributeName="points" values="${v(p,p2)}" dur="1.6s" repeatCount="indefinite"/>`;
+ const pl=(key,w,c)=>u[key]?`<polyline points="${u[key]}" stroke="${c||col}" stroke-width="${w}">${anim(u[key],d[key]||u[key])}</polyline>`:"";
+ return`<svg viewBox="0 0 130 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><line x1="0" y1="128" x2="130" y2="128" stroke="#2a2a2e" stroke-width="2"/><g stroke-linecap="round" stroke-linejoin="round" fill="none">${pl("l",5,"#888")}${pl("b",6)}${pl("a",5,"#aaa")}<circle cx="${u.h[0]}" cy="${u.h[1]}" r="8" fill="${col}" stroke="none">${d===u?"":`<animate attributeName="cy" values="${u.h[1]};${d.h[1]};${u.h[1]}" dur="1.6s" repeatCount="indefinite"/>`}</circle></g></svg>`}
+(function(){const f0=fig;fig=function(k,bad){return LIE[k]?figL(k,bad):f0(k)}})();
+
+/* --- Fähigkeitsstufen: geübt → selbst geprüft → Trainer bestätigt --- */
+function skState(id,d){const s=skS(id);if(s.t)return 4;if(s.m)return 3;if(s.n>0)return 2;return TREE[d].find(x=>x[0]==id)[1].every(r=>skS(r).n>0)?1:0}
+function skMaster(id){const s=skG(id);if(s.m)return;const need=(EXM[id].e||[]).length;if(s.n>=3&&(s.c||[]).length>=need){s.m=today();save();addXP(40,"★ Selbst geprüft: "+EXM[id].n);checkAch()}}
+const skT=s=>Object.values(s.sk||{}).filter(x=>x.t).length;
+const nodeLbl=["Gesperrt","Offen",0,"Selbst geprüft","Trainer bestätigt"];
+function nodeH(x){const id=x[0],s=skState(id,skD),e=EXM[id],n=skS(id).n;return`<button class="skn s${s}${skSel==id?" sel":""}" data-a="skopen" data-v="${id}"><i>${["🔒","○","●","★","✔"][s]}</i><b>${esc(e.n)}</b><small>${s==2?"Geübt · "+n+"×":nodeLbl[s]}${e.l.includes("p")?" · Verein":""}</small></button>`}
+function skDetail(id){const e=EXM[id],s=skS(id),T=TREE[skD].find(x=>x[0]==id),st=skState(id,skD),part=e.l.includes("p"),tr=s.t;
+ return`<div class="card skd" id="skd"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h3>${esc(e.n)}</h3><span class="tag ${part?"tp":""}">${part?"PARTNER/TRAINER":"SOLO"}</span></div>
+ ${e.demo?`<div class="demoRow"><div class="demo">${fig(e.demo)}<b>${LIE[e.demo]&&LIE[e.demo].bad?"✓ Richtig":MOVES[e.demo]?MOVES[e.demo].t:""}</b></div>${LIE[e.demo]&&LIE[e.demo].bad?`<div class="demo bad">${figL(e.demo,1)}<b>✗ Typischer Fehler</b></div>`:""}</div>`:""}
+ <p class="note">${esc(e.i)}</p>
+ ${T[1].length?`<p class="note" style="margin-top:6px">Voraussetzung: ${T[1].map(r=>(skS(r).n>0?"✓ ":"○ ")+esc(EXM[r].n)).join(" · ")}</p>`:""}
+ <div class="lv3"><div class="${s.n>0?"on":""}"><b>1 · Geübt</b><small>${s.n||0}× (automatisch aus dem Plan)</small></div><div class="${s.m?"on":""}"><b>2 · Selbst geprüft</b><small>${s.m?s.m.split("-").reverse().join("."):"3× geübt + Fehler-Check"}</small></div><div class="${tr?"on":""}"><b>3 · Trainer bestätigt</b><small>${tr?esc(tr.n||"Trainer")+" · "+tr.d.split("-").reverse().join("."):"von dir eingetragen"}</small></div></div>
+ ${e.e&&e.e.length?`<h3 style="margin-top:10px">Typische Fehler · Selbst-Check</h3>${e.e.map((x,i)=>`<button class="mis ${(s.c||[]).includes(i)?"ok":""}" data-a="skc" data-v="${id}" data-i="${i}"><i>${(s.c||[]).includes(i)?"✓":""}</i><span>${esc(x[1])}<br><small class="note">statt: ${esc(x[0])}</small></span></button>`).join("")}`:""}
+ <div class="row" style="margin-top:10px"><button class="btn s" data-a="skp" data-v="${id}">${s.l==today()?"Heute gezählt ✓":part?"Im Verein geübt (+1)":"Heute geübt (+1)"}</button>${!part&&e.c?`<button class="btn g s" data-a="libt" data-v="${id}">▶ 3 × 2 min üben</button>`:""}<button class="btn g s" data-a="sklib" data-v="${id}">Technik ansehen</button></div>
+ <details class="lg"><summary><b>Trainer-Bestätigung eintragen</b></summary><p class="note">Nur eintragen, wenn Trainer oder Verein die Technik tatsächlich abgenommen haben. Die App kann das nicht prüfen – der Eintrag stammt von dir.</p><input type="text" id="trn_${id}" placeholder="Name des Trainers (optional)" maxlength="40" value="${tr?esc(tr.n||""):""}"><div class="row" style="margin-top:8px"><button class="btn s" data-a="sktr" data-v="${id}">${tr?"Aktualisieren":"Trainer hat bestätigt"}</button>${tr?`<button class="btn g s" data-a="sktrx" data-v="${id}">Zurücknehmen</button>`:""}</div></details>
+ <h3 style="margin-top:12px">Videos</h3>${vidH(id)}</div>`}
+function vTree(){const T=TREE[skD],st=x=>skState(x[0],skD),g=T.filter(x=>st(x)>=2).length,m=T.filter(x=>st(x)>=3).length,t=T.filter(x=>st(x)==4).length,mx=Math.max.apply(null,T.map(x=>dep(skD,x[0])));
+ let h=`<h2 class="d">Skill-Tree</h2>${libModes("tree")}<div class="cats">${["box","mma","sambo","kraft"].map(k=>`<button class="cat ${skD==k?"on":""}" data-a="skdisc" data-v="${k}" style="background-image:url(assets/cat-${CATI[k]}.webp)"><span class="d">${DISC[k]}</span></button>`).join("")}</div>
+ <div class="card"><div class="row" style="justify-content:space-between"><b>${DISC[skD]}</b><span class="note">${g}/${T.length} geübt · ${m} selbst geprüft · ${t} Trainer</span></div><div class="bar" style="margin:8px 0"><i style="width:${g/T.length*100}%"></i></div><p class="note">○ offen · ● geübt · ★ selbst geprüft · ✔ Trainer bestätigt · 🔒 Voraussetzung fehlt. Der Plan zählt Übungen automatisch, sobald du sie abschließt.${skD=="sambo"||skD=="mma"?" Partner-Skills trägst du selbst ein.":""}</p></div>`;
+ for(let q=1;q<=mx;q++){const row=T.filter(x=>dep(skD,x[0])==q);h+=`<h2 class="d" style="font-size:20px">Stufe ${q}</h2><div class="sk">${row.map(nodeH).join("")}</div>`;if(skSel&&row.some(x=>x[0]==skSel))h+=skDetail(skSel)}
+ return h}
+ACH.push(["tr1","Trainer-Siegel","Erste Technik vom Trainer bestätigt (eingetragen)",s=>skT(s)>=1],["bg10","Ringrichter","10 Boxsack-/TV-Trainings",s=>(s.bagN||0)>=10]);ATIER.tr1="silber";ATIER.bg10="silber";
+ACH.forEach(a=>{if(a[0]=="sk1")a[2]="Ersten Skill selbst geprüft";if(a[0]=="sk8")a[2]="8 Skills selbst geprüft"});
+
+/* --- Lernprogramme: Presets + Wochenziele (aus dem Plan abgeleitet, Generator unverändert) --- */
+const PRE=[["Boxen 30 Tage",{disc:["box","kraft"],len:30,wd:[0,2,4,5],min:45,lvl:1,goal:"muskel"}],["MMA 30 Tage",{disc:["mma","box","kraft"],len:30,wd:[0,1,3,4,5],min:60,lvl:1,goal:"muskel"}],["Combat Sambo 30 Tage",{disc:["sambo","kraft"],len:30,wd:[0,2,4,5],min:60,lvl:1,goal:"muskel"}],["Muskelaufbau 30 Tage",{disc:["kraft"],len:30,wd:[0,2,4],min:45,lvl:1,goal:"muskel"}],["Einstieg 7 Tage",{disc:["box","kraft"],len:7,wd:[0,2,4,5],min:30,lvl:1,goal:"muskel"}],["Komplett 90 Tage",{disc:["box","mma","sambo","kraft"],len:90,wd:[0,1,3,4,5],min:60,lvl:1,goal:"muskel"}]];
+function weekGoals(w){const D=days(),seen={};for(let i=0;i<w*7&&i<D.length;i++)D[i].drills.forEach(x=>{if(x.ex)seen[x.ex]=1});const o={};
+ for(let i=w*7;i<Math.min(D.length,w*7+7);i++)D[i].drills.forEach(x=>{const e=x.ex&&EXM[x.ex];if(e&&!seen[x.ex]&&SKI[x.ex]){seen[x.ex]=1;(o[SKI[x.ex]]=o[SKI[x.ex]]||[]).push(e.n)}});
+ const p=Object.keys(o).map(d=>DISC[d]+": "+o[d].slice(0,4).join(", ")+(o[d].length>4?" …":""));return p.length?`<p class="note wg">🎯 Neu: ${esc(p.join(" · "))}</p>`:(w?`<p class="note wg">🎯 Wiederholen & verbessern – Tempo und Sauberkeit.</p>`:"")}
+
+/* --- Boxsack- & TV-Training --- */
+const BAGD={box:"Boxen",mma:"MMA",sambo:"Combat Sambo"},BAGLV=["Anfänger","Mittel","Fortgeschritten"],TPN=["Langsam","Normal","Schnell"];
+const bagO=()=>Object.assign({d:"box",loc:"b",lv:1,n:6,w:180,p:60,tp:2,warm:1,cool:1},ST.bag||{});
+function bagQ(o){const q=[];if(o.warm){const e=EXM.warm;q.push({d:{ex:"warm",n:e.n,r:2,w:60,p:15,c:e.c,i:e.i}})}
+ const bag=o.loc=="b"&&o.d!="sambo",ex=bag?"bag":o.d=="box"?"shadow":o.d=="mma"?"mmashadow":"samboshadow",pool=COMBO[o.d],B=Math.min(o.lv,o.n),sz=Math.ceil(o.n/B);let left=o.n;
+ for(let b=0;b<B&&left>0;b++){const r=b==B-1?left:Math.min(sz,left);left-=r;const L=Math.min(b,pool.length-1);
+  q.push({d:{ex,n:(bag?"Boxsack":"Schattenrunden")+" · "+BAGD[o.d]+(B>1?" · Block "+(b+1)+"/"+B:""),r,w:o.w,p:o.p,c:[].concat.apply([],pool.slice(0,L+1)),i:"Folge den Kommandos. Technik sauber, Deckung oben, atmen."+(bag?" Bandagen und Handschuhe an.":"")}})}
+ if(o.cool)strItems("post",ST.str.dur,null,null).forEach(x=>q.push(x));return q}
+const bagMin=o=>Math.round((o.warm?3:0)+o.n*(o.w+o.p)/60+(o.cool?6:0));
+function vBag(){const o=bagO(),ch=(g,v,l)=>`<button class="chip ${o[g]==v?"on":""}" data-a="bagset" data-g="${g}" data-v="${v}">${l}</button>`,vo=window.speechSynthesis&&speechSynthesis.getVoices?speechSynthesis.getVoices():[];
+ return`<button class="back" data-a="tab" data-v="timer">← Timer</button><h2 class="d">Boxsack- & TV-Training</h2>
+ <div class="card"><div class="cat ban" style="background-image:url(assets/cat-${o.loc=="b"?"boxsack":"tv-training"}.webp)"><span class="d">${BAGD[o.d]} · ${o.n} × ${fmt(o.w)}</span></div><p class="note">Ca. ${bagMin(o)} min · automatischer Wechsel von Aufwärmen, Runden, Pausen und Cool-down · Kommandos per Sprache und Text.</p>
+ <div class="row" style="margin-top:10px"><button class="btn" data-a="bagstart">${IC.play}Starten</button><button class="btn g" data-a="bagstart" data-tv="1">${IC.tv}TV-Modus</button></div></div>
+ <h3>Schnellstart</h3><div class="chips"><button class="chip" data-a="bagpre" data-v="1">Einsteiger 4 × 2 min</button><button class="chip" data-a="bagpre" data-v="2">Standard 6 × 3 min</button><button class="chip" data-a="bagpre" data-v="3">Fight-Night 10 × 3 min</button></div>
+ <div class="card"><h3>Disziplin</h3><div class="chips">${Object.keys(BAGD).map(k=>ch("d",k,BAGD[k])).join("")}</div>
+ <h3>Ort</h3><div class="chips">${ch("loc","b","Boxsack")}${ch("loc","h","Schattenboxen (ohne Sack)")}</div>
+ <h3>Kommando-Niveau (Blöcke)</h3><div class="chips">${BAGLV.map((l,i)=>ch("lv",i+1,l)).join("")}</div><p class="note" style="margin:-6px 0 8px">Bei „Mittel“ und „Fortgeschritten“ wird das Training in Blöcke geteilt – später kommen schwerere Kombis dazu.</p>
+ <h3>Runden</h3><div class="chips">${[3,4,5,6,8,10,12].map(x=>ch("n",x,x)).join("")}</div>
+ <h3>Rundenlänge</h3><div class="chips">${[60,120,180].map(x=>ch("w",x,fmt(x))).join("")}</div>
+ <h3>Pause</h3><div class="chips">${[30,45,60].map(x=>ch("p",x,x+" s")).join("")}</div>
+ <h3>Tempo der Kommandos</h3><div class="chips">${TPN.map((l,i)=>ch("tp",i+1,l)).join("")}</div>
+ <h3>Ablauf</h3><div class="chips">${ch("warm",1,"mit Aufwärmen")}${ch("warm",0,"ohne")}${ch("cool",1,"mit Cool-down")}${ch("cool",0,"ohne")}</div></div>
+ <div class="card"><h3>Steuerung am Fernseher</h3><p class="note">◀ ▶ Übung zurück/weiter · OK Pause · ▲ ▼ Kommando-Tempo schneller/langsamer · Zurück-Taste beendet. Bildschirm bleibt an. Sprachansagen: Profil → Einstellungen.</p>${window.speechSynthesis?(vo.length&&!vo.some(v=>/^de/i.test(v.lang))?`<p class="note sg" style="color:#ffb020">Auf diesem Gerät wurde keine deutsche Stimme gefunden – die Kommandos erscheinen dann nur als Text. Systemsprache oder Browser-Sprachpaket prüfen.</p>`:`<button class="btn g s" data-a="bagvoice" style="margin-top:6px">Sprache testen</button>`):`<p class="note">Dieser Browser hat keine Sprachausgabe – Kommandos erscheinen als Text.</p>`}</div>`}
+
 let view="home",dayI=null,libF="box",WZ={disc:["box","kraft"],loc:"h",len:30,dpw:4,min:45,lvl:1,wd:[0,1,3,4],goal:"muskel",inj:[]},inst=null,tF={r:3,w:180,p:60,c:"box"};
-function nav(v){view=v;dayI=null;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==(v=="tree"?"lib":v=="log"?"prof":v)));render();scrollTo(0,0)}
-function render(){hud();const m=$("main");document.body.dataset.v=view;m.innerHTML=view=="day"?vDay():view=="plan"?vPlan():view=="lib"?vLib():view=="timer"?vTimer():view=="str"?vStretch():view=="exam"?vExam():view=="log"?vLog():view=="tree"?vTree():view=="tests"?vTests():view=="prof"?vProf():vHome();if(m._v!==view){m._v=view;m.classList.remove("in");void m.offsetWidth;m.classList.add("in")}}
+function nav(v){view=v;dayI=null;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==(v=="tree"?"lib":v=="log"?"prof":v=="bag"?"timer":v)));render();scrollTo(0,0)}
+function render(){hud();const m=$("main");document.body.dataset.v=view;m.innerHTML=view=="day"?vDay():view=="plan"?vPlan():view=="lib"?vLib():view=="timer"?vTimer():view=="str"?vStretch():view=="exam"?vExam():view=="log"?vLog():view=="tree"?vTree():view=="bag"?vBag():view=="tests"?vTests():view=="prof"?vProf():vHome();if(m._v!==view){m._v=view;m.classList.remove("in");void m.offsetWidth;m.classList.add("in")}}
 function vHome(){const L=lvl(ST.xp),ci=ST.prog?curDay():-2,D=days();let h=`<div class="card hero"><div class="sl">TRAIN. FIGHT. EVOLVE.</div><div class="t d">${["Bereit für die Runde","Zeit zu kämpfen","Heute zählt"][new Date().getDay()%3]}?</div><p class="mut">${rank(L.l)} · noch ${L.need-L.cur} XP bis Level ${L.l+1}</p></div>`;
  if(ci==-2)h+=`<div class="card"><h3>Noch kein Trainingsplan</h3><p class="note">Erstelle deinen individuellen Plan (7, 30 oder 90 Tage) – in 30 Sekunden.</p><div class="row" style="margin-top:10px"><button class="btn" data-a="tab" data-v="plan">Plan erstellen</button></div></div>`;
  else if(ci==-1)h+=`<div class="card"><h3>Programm abgeschlossen 🏆</h3><p class="note">Starke Leistung. Erstelle das nächste Programm im Plan-Tab.</p></div>`;
  else{const d=D[ci];h+=lateBox()+`<h2 class="d">Heutiges Training</h2><div class="card">${banner(d)}<div class="meta">Tag ${ci+1} / ${D.length} · ${fD(dateOf(ci))} · ca. ${dur(d)} min</div><h3>${esc(d.t)}</h3><p class="note">${esc(d.s)}</p>
  <div class="row" style="margin-top:12px"><button class="btn" data-a="guide" data-i="${ci}">${IC.play}Training starten</button><button class="btn g" data-a="open" data-i="${ci}">Details</button></div></div>
- <div class="card"><div class="cat ban" style="background-image:url(assets/cat-tv-training.webp)"><span class="d">TV-Training</span></div><p class="note">Geführt auf dem Fernseher – Timer, Ansagen und Pausen ohne Handy.</p><div class="row" style="margin-top:10px"><button class="btn" data-a="guide" data-i="${ci}" data-tv="1">${IC.tv}TV-Modus starten</button></div></div>`}
+ <div class="card"><div class="cat ban" style="background-image:url(assets/cat-tv-training.webp)"><span class="d">TV-Training</span></div><p class="note">Geführt auf dem Fernseher – Timer, Ansagen und Pausen ohne Handy.</p><div class="row" style="margin-top:10px"><button class="btn" data-a="guide" data-i="${ci}" data-tv="1">${IC.tv}TV-Modus starten</button><button class="btn g" data-a="tab" data-v="bag">Boxsack</button></div></div>`}
  if(ci>=0){const r=ST.rd[today()];h+=`<div class="card"><h3>Wie fit bist du heute?</h3><div class="chips">${[["Top 💪",0],["Normal",1],["Müde / Muskelkater",2]].map(x=>`<button class="chip ${r===x[1]?"on":""}" data-a="rd" data-v="${x[1]}">${x[0]}</button>`).join("")}</div>${r===2?`<p class="note">Heute automatisch 1 Runde/Satz weniger. Technik sauber statt hart. Bei Schmerzen: nur Dehnen und Spaziergang.</p>`:r===0?`<p class="note">Stark – gib heute in der letzten Runde alles, aber sauber.</p>`:""}</div>`}
  {const ex=Object.keys(ST.exam).length,tt=Object.values(ST.tests).flat().length;h+=`<div class="card"><div class="row" style="justify-content:space-between"><div><h3>Prüfungen & Tests</h3><p class="note">${ex}/12 Stufen bestanden · ${tt} Testwerte</p></div><div class="row"><button class="btn g s" data-a="tab" data-v="exam">Prüfungen</button><button class="btn g s" data-a="tab" data-v="tests">Tests</button></div></div></div>`}
  h+=homeR1();
@@ -342,11 +423,11 @@ function vPlan(){if(!ST.prog||WZ.show)return wiz();const D=days(),n=D.filter((_,
  let h=`<h2 class="d">${esc(ST.prog.name)}</h2><div class="card"><p class="note">${c.boot?"Klassiker aus BOXCAMP · Heimtraining":c.disc.map(x=>DISC[x]).join(" + ")+" · "+LOC[c.loc]+" · "+c.dpw+"×/Woche · "+c.min+" min"+planX(c)}</p><div class="bar" style="margin:8px 0"><i style="width:${n/D.length*100}%"></i></div><p class="note">${n} / ${D.length} Tage erledigt</p><div class="row" style="margin-top:10px"><button class="btn g s" data-a="newplan">Neuen Plan erstellen</button></div></div>`;
  h+=lateBox();
  h+=`<details class="card"><summary><b>So ist dein Plan aufgebaut</b></summary><p class="note" style="margin-top:8px">Kampfsport- und Krafttage wechseln sich ab, damit dieselben Muskeln mindestens 48 h Pause haben. Ruhetage sind aktive Erholung. Phasen: Grundlagen → Aufbau → Intensiv; in 30/90-Tage-Plänen ist jede 4. Woche leichter (Deload). Am Ende jeder Phase kommt ein Prüfungstag.<br><br><b>Muskelaufbau braucht:</b> steigende Gewichte/Wiederholungen (protokolliere deine Sätze im Kraft-Tagebuch – die App schlägt dir die nächste Steigerung vor), ausreichend Eiweiß über den Tag verteilt und 7–9 h Schlaf.<br><b>Warnsignale:</b> Gelenkschmerzen, Schlafprobleme, Leistung fällt mehrere Einheiten in Folge → Tagesform „Müde“ wählen oder einen Ruhetag einlegen.</p></details>`;
- D.forEach((d,i)=>{if(i%7==0)h+=`<h2 class="d" style="font-size:20px">Woche ${i/7+1}</h2>`;const dn=dayDone(i),lk=ci>=0&&i>ci,done=d.drills.filter((_,j)=>ST.done[key(i,j)]).length;
+ D.forEach((d,i)=>{if(i%7==0)h+=`<h2 class="d" style="font-size:20px">Woche ${i/7+1}</h2>${weekGoals(i/7)}`;const dn=dayDone(i),lk=ci>=0&&i>ci,done=d.drills.filter((_,j)=>ST.done[key(i,j)]).length;
   h+=`<button class="card day ${dn?"done":""} ${i==ci?"cur":""} ${lk?"lock":""}" data-a="${lk?"locked":"open"}" data-i="${i}"><span class="n d">${dn?"✓":i+1}</span><span><b>${esc(d.t)}</b><small>${fD(dateOf(i))} · ${esc(d.s)}</small></span><span class="p">${lk?"🔒":d.f=="rest"?"":dur(d)+" min · "}${lk?"":done+"/"+d.drills.length}</span></button>`});
  return h}
 function chip(group,val,label,multi){const on=multi?WZ[group].includes(val):WZ[group]==val;return`<button class="chip ${on?"on":""}" data-a="wz" data-g="${group}" data-v="${val}" data-m="${multi?1:""}">${label}</button>`}
-function wiz(){return`<h2 class="d">Dein Trainingsplan</h2><div class="card">
+function wiz(){return`<h2 class="d">Dein Trainingsplan</h2><div class="card"><h3>Lernprogramm wählen</h3><div class="chips">${PRE.map((p,i)=>`<button class="chip" data-a="wpre" data-v="${i}">${p[0]}</button>`).join("")}<button class="chip" data-a="wpre" data-v="-1" style="display:none"></button></div><p class="note" style="margin:-6px 0 10px">Aufeinander abgestimmt: Technik in Phasen (Grundlagen → Aufbau → Intensiv), Muskelaufbau ergänzt, Pausentage zur Erholung. Du kannst unten alles anpassen.</p>
  <h3>Disziplinen</h3><div class="chips">${["box","mma","sambo","kraft"].map(x=>chip("disc",x,DISC[x],1)).join("")}</div>
  <h3>Trainingsort</h3><div class="chips">${Object.entries(LOC).map(([k,v])=>chip("loc",k,v)).join("")}</div>
  <h3>Programmdauer</h3><div class="chips">${[7,30,90].map(x=>chip("len",x,x+" Tage")).join("")}</div>
@@ -377,10 +458,10 @@ function vLib(){const L=EX.filter(e=>e.d==libF&&e.id!="walk").sort((a,b)=>a.l.in
  ${(VID[libF]||[]).map(v=>`<a class="vid" href="https://www.youtube.com/watch?v=${v[0]}" target="_blank" rel="noopener"><b>▶ ${esc(v[1])}</b><br><span class="note">${esc(v[2])}</span></a>`).join("")}
  ${libF=="kraft"?`<div class="card"><div class="row" style="justify-content:space-between"><p class="note">Gewichte und Wiederholungen protokollieren, Rekorde und Wochenvolumen sehen.</p><button class="btn s" data-a="tab" data-v="log">Kraft-Tagebuch</button></div></div>`:""}
  ${libF=="sambo"||libF=="mma"?`<p class="note" style="margin-bottom:10px">Allein trainierst du Eingänge, Bewegungen und Fallschule. Würfe, Takedowns und Bodenkampf mit Partner gehören in einen Verein mit Matten und Trainer.</p>`:""}
- ${L.map(e=>`${e.l.includes("p")&&!ph++?`<h2 class="d" style="font-size:22px">Mit Partner / Trainer (Verein)</h2><p class="note" style="margin-bottom:8px">Diese Techniken nicht allein üben – sie brauchen Partner, Matten und Aufsicht. Allein trainierst du die Vorstufen oben.</p>`:""}<div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${e.demo?`<div style="width:110px;flex:none">${fig(e.demo)}</div>`:""}<div><h3>${esc(e.n)}</h3><div class="meta"><span class="tag ${e.l.includes("p")?"tp":""}">${e.l.includes("p")?"PARTNER/TRAINER":"SOLO"}</span> ${e.l.includes("p")?"":e.l.split("").map(x=>LOC[x]).join(" · ")}</div><p class="note">${esc(e.i)}</p></div></div>
+ ${L.map(e=>`${e.l.includes("p")&&!ph++?`<h2 class="d" style="font-size:22px">Mit Partner / Trainer (Verein)</h2><p class="note" style="margin-bottom:8px">Diese Techniken nicht allein üben – sie brauchen Partner, Matten und Aufsicht. Allein trainierst du die Vorstufen oben.</p>`:""}<div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${e.demo?`<div style="width:110px;flex:none">${fig(e.demo)}${LIE[e.demo]&&LIE[e.demo].bad?`<div class="badfig">${figL(e.demo,1)}<small>✗ typischer Fehler</small></div>`:""}</div>`:""}<div><h3>${esc(e.n)}</h3><div class="meta"><span class="tag ${e.l.includes("p")?"tp":""}">${e.l.includes("p")?"PARTNER/TRAINER":"SOLO"}</span> ${e.l.includes("p")?"":e.l.split("").map(x=>LOC[x]).join(" · ")}</div><p class="note">${esc(e.i)}</p></div></div>
  ${e.e.map(x=>`<div class="err"><span class="f">${esc(x[0])}</span><span class="k">${esc(x[1])}</span></div>`).join("")}
  ${TIP[e.id]?`<p class="note" style="margin-top:8px">💡 ${TIP[e.id][0]}<br>⬆ Steigerung: ${TIP[e.id][1]}</p>`:""}
- <div class="row">${EXV[e.id]?`<a class="lnk" href="https://www.youtube.com/watch?v=${EXV[e.id]}" target="_blank" rel="noopener">▶ Geprüftes Video</a>`:""}${e.q?`<a class="lnk" href="${YTS(e.q)}" target="_blank" rel="noopener">🔎 Weitere Videos</a>`:""}${e.c?`<button class="btn g s" data-a="libt" data-v="${e.id}">▶ 3 × 2 min üben</button>`:""}</div></div>`).join("")}`}
+ <div class="row">${vidA(e.id)}${e.q?`<a class="lnk" href="${YTS(e.q)}" target="_blank" rel="noopener">🔎 Weitere Videos</a>`:""}${e.c?`<button class="btn g s" data-a="libt" data-v="${e.id}">▶ 3 × 2 min üben</button>`:""}</div>${vidAdd(e.id)}</div>`).join("")}`}
 function vStretch(){const D=ST.str.dur;
  return`<h2 class="d">Dehnen & Gymnastik</h2><p class="note">Routine wählen, Zeit pro Übung einstellen, Start drücken – die App sagt jede Übung an, wechselt automatisch weiter und sagt dir, wann du die Seite wechseln musst. Übungen antippen, um sie auszulassen.</p>
  <h3 style="margin-top:12px">Zeit pro Übung</h3><div class="chips">${[30,45,60,90,120].map(x=>`<button class="chip ${D==x?"on":""}" data-a="sdur" data-v="${x}">${x<60?x+" s":x/60+" min"}</button>`).join("")}</div>
@@ -402,7 +483,7 @@ function vTests(){
  return`<div class="card"><h3>${n}</h3><div class="meta">${last?"Zuletzt "+last[1]+" "+u+" ("+last[0].slice(5).split("-").reverse().join(".")+")":"Noch kein Wert"}${best!=null?" · Bestwert "+best:""}${H.length>1?" · seit Start "+(last[1]-first[1]>=0?"+":"")+Math.round((last[1]-first[1])*10)/10+" "+u:""}</div>
  ${H.length?`<div class="tbars">${H.slice(-8).map(x=>`<div><i style="height:${Math.max(6,x[1]/mx*100)}%"></i><span>${x[1]}</span></div>`).join("")}</div>`:""}
  <div class="row" style="margin-top:8px"><input class="kg" type="number" inputmode="decimal" id="t_${id}" placeholder="${u}"><button class="btn s" data-a="tsave" data-v="${id}">Speichern</button></div></div>`}).join("")}`}
-function vTimer(){return`<h2 class="d">Rundentimer</h2><div class="card"><div class="g3">
+function vTimer(){return`<div class="card"><div class="row" style="justify-content:space-between"><div><h3>Boxsack- & TV-Training</h3><p class="note">Geführt mit Aufwärmen, Runden, Pausen und Cool-down.</p></div><button class="btn" data-a="tab" data-v="bag">Öffnen</button></div></div><h2 class="d">Rundentimer</h2><div class="card"><div class="g3">
  <label class="f">Runden<input type="number" id="tR" value="${tF.r}" min="1" max="30"></label><label class="f">Runde (s)<input type="number" id="tW" value="${tF.w}" min="5"></label><label class="f">Pause (s)<input type="number" id="tP" value="${tF.p}" min="0"></label></div>
  <label class="f">Sprachansagen<select id="tC">${[["box","Box-Kombis"],["mma","MMA-Kombis"],["sambo","Sambo-Ansagen"],["","Keine Kombis"]].map(o=>`<option value="${o[0]}" ${tF.c==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label>
  <div class="chips" style="margin-top:12px">${[["Boxen 3×3",3,180,60],["Anfänger 6×2",6,120,60],["MMA 3×5",3,300,60],["Sambo 3×5",3,300,60],["Tabata",8,20,10],["HIIT 10×40/20",10,40,20]].map(p=>`<button class="chip" data-a="preset" data-v="${p.slice(1).join(",")}">${p[0]}</button>`).join("")}</div>
@@ -430,7 +511,7 @@ function say(t){if(!ST.set.voice||!window.speechSynthesis)return;try{speechSynth
 /* ============ PLAYER (geführtes Training, Einzel-Übung, Timer) ============ */
 let P=null,WL=null;const hf=()=>!!(ST.set.hf||(P&&P.o.tv));
 const setT=d=>{const m=String(d.reps||"").match(/^(\d+)\s*s/);return m?+m[1]+10:String(d.reps||"").length>14?240:45};
-async function play(items,o={}){beep(1,.01);P={q:items,qi:0,paused:false,o};$("pl").classList.remove("hide");try{$("bNext").focus()}catch(e){}document.body.style.overflow="hidden";
+async function play(items,o={}){beep(1,.01);P={q:items,qi:0,paused:false,o,tm:o.tm||1};$("pl").classList.remove("hide");try{$("bNext").focus()}catch(e){}document.body.style.overflow="hidden";
  if(o.tv)fs(true);try{WL=await navigator.wakeLock.request("screen")}catch(e){}load();clearInterval(P.iv);P.iv=setInterval(tick,1000)}
 function load(){const it=P.q[P.qi],d=it.d;P.phase="prep";P.left=d.calm||d.act?(P.qi?5:8):P.qi?15:10;P.round=1;P.set=1;P.next=2;
  $("pDemo").innerHTML=d.ex&&EXM[d.ex].demo?fig(EXM[d.ex].demo):"";$("pC").textContent="";
@@ -447,7 +528,7 @@ function draw(){if(!P)return;const it=P.q[P.qi],d=it.d,nx=P.q[P.qi+1];
  $("pX").textContent=nx?"Danach: "+nx.d.n:"";
  if(d.kg&&P.phase=="set"){const sg=lgSug(d.ex,d.reps,d.dl);$("pX").textContent=(sg&&sg.k?"Heute ca. "+fk(sg.k)+" kg · ":ST.kg[d.ex]?"Gewicht: "+ST.kg[d.ex]+" kg · ":"")+$("pX").textContent}}
 function tick(){if(!P||P.paused||(P.phase=="set"&&!hf()))return;const d=P.q[P.qi].d;P.left--;
- if(P.phase=="work"&&d.c&&d.c.length&&--P.next<=0){const c=d.c[Math.floor(Math.random()*d.c.length)];$("pC").textContent=c;say(c);P.next=d.w<=30?3:4+Math.floor(Math.random()*3)}
+ if(P.phase=="work"&&d.c&&d.c.length&&--P.next<=0){const c=d.c[Math.floor(Math.random()*d.c.length)];$("pC").textContent=c;say(c);P.next=d.w<=30?3:Math.max(2,Math.round((4+Math.floor(Math.random()*3))*P.tm))}
  if(P.phase=="work"){ST.st.m+=1/60}
  if(d.calm&&P.phase=="work"&&P.left==Math.floor(d.w/2)&&d.w>=60)say("Halbzeit. Weiter atmen.");
  if(P.left==10&&P.phase=="work"&&d.w>20&&!d.calm)beep(1000,.08,3);
@@ -467,6 +548,15 @@ let stopArm=0;
 /* ============ AKTIONEN ============ */
 const A={
  libm:b=>{view=b.dataset.v=="tree"?"tree":"lib";render();scrollTo(0,0)},
+ wpre:b=>{const p=PRE[+b.dataset.v];if(!p)return;Object.assign(WZ,JSON.parse(JSON.stringify(p[1])));WZ.dpw=WZ.wd.length;if(!WZ.inj)WZ.inj=[];render();toast(p[0])},
+ vidadd:b=>{const id=b.dataset.v,y=ytId($("vid_"+id).value);if(!y)return toast("Kein gültiger YouTube-Link");ST.vid[id]=y;save();render()},
+ vidrm:b=>{delete ST.vid[b.dataset.v];save();render()},
+ sktr:b=>{const id=b.dataset.v,s=skG(id),n=($("trn_"+id).value||"").trim().slice(0,40);const first=!s.t;s.t={d:today(),n};save();if(first){addXP(60,"✔ Trainer bestätigt: "+EXM[id].n);checkAch()}render()},
+ sktrx:b=>{const s=skG(b.dataset.v);delete s.t;save();render()},
+ bagset:b=>{const o=bagO(),g=b.dataset.g,v=b.dataset.v;o[g]=g=="d"||g=="loc"?v:+v;ST.bag=o;save();render()},
+ bagpre:b=>{const o=bagO(),p={1:{n:4,w:120,p:60,lv:1},2:{n:6,w:180,p:60,lv:2},3:{n:10,w:180,p:60,lv:3}}[b.dataset.v];Object.assign(o,p);ST.bag=o;save();render()},
+ bagvoice:()=>{say("Runde eins. Eins, zwei, Block, Eins zwei drei.")},
+ bagstart:b=>{const o=bagO(),q=bagQ(o);play(q,{tv:b.dataset.tv,tm:[1.5,1,.65][o.tp-1]||1,done:()=>{trained();ST.st.s++;ST.bagN=(ST.bagN||0)+1;addXP(Math.round(o.n*o.w/12),"Boxsack-/TV-Training");checkAch()}})},
  skopen:b=>{skSel=skSel==b.dataset.v?null:b.dataset.v;render();if(skSel)setTimeout(()=>{const e=$("skd");if(e)e.scrollIntoView(false)},40)},
  skdisc:b=>{skD=b.dataset.v;skSel=null;render()},
  skc:b=>{const id=b.dataset.v,i=+b.dataset.i,s=skG(id),c=s.c||[];s.c=c.includes(i)?c.filter(x=>x!=i):[...c,i];save();skMaster(id);render()},
@@ -526,7 +616,7 @@ const A={
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&A[b.dataset.a]){e.preventDefault();A[b.dataset.a](b)}});
 document.addEventListener("change",e=>{if(e.target.dataset.lgsel){lgSel=e.target.value;render();return}const k=e.target.dataset.kg;if(k){const v=parseFloat(e.target.value);if(v>0){const first=!ST.kg[k];ST.kg[k]=v;save();checkAch();if(first)toast("Gewicht gespeichert")}}});
-document.addEventListener("keydown",e=>{if(!P)return;if(e.key==" "){e.preventDefault();A.pPause()}else if(e.key=="Enter"&&!e.target.closest("button")){e.preventDefault();A.pNext()}else if(e.key=="ArrowRight"){A.pNext()}else if(e.key=="Escape"&&!document.fullscreenElement){stop()}});
+document.addEventListener("keydown",e=>{if(!P)return;if(e.key==" "){e.preventDefault();A.pPause()}else if(e.key=="Enter"&&!e.target.closest("button")){e.preventDefault();A.pNext()}else if(e.key=="ArrowRight"){A.pNext()}else if(e.key=="ArrowLeft"&&P.qi>0){P.qi--;load()}else if(e.key=="ArrowUp"||e.key=="ArrowDown"){e.preventDefault();P.tm=Math.max(.4,Math.min(2,P.tm*(e.key=="ArrowUp"?.8:1.25)));toast(P.tm<.9?"Kommandos schneller":P.tm>1.1?"Kommandos langsamer":"Kommando-Tempo normal")}else if(e.keyCode==10009||e.keyCode==461){stop()}else if(e.key=="Escape"&&!document.fullscreenElement){stop()}});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();inst=e;if(view=="home"||view=="prof")render()});
 if("serviceWorker"in navigator&&/^https:|localhost|127\.0\.0\.1/.test(location.href))navigator.serviceWorker.register("sw.js").catch(()=>{});
 checkAch();render();
