@@ -1,6 +1,6 @@
-# Handover bySTANIS – Release 3 (Stand 01.12.2026)
+# Handover bySTANIS – Release 4 (Stand 01.12.2026)
 
-Release 3 steht ganz unten; Release 1/2 bleiben unverändert gültig.
+Release 4 steht ganz unten; Release 1–3 bleiben unverändert gültig.
 
 Release 1 (Kraft-Tagebuch, Skill-Tree, Planung 2.0) bleibt unverändert, Release 2 steht darunter.
 
@@ -82,3 +82,35 @@ Playwright/Chrome: 120 Plan-Konfigurationen generieren fehlerfrei; Presets; Trai
 **B. Animationen** (GLB, 30 fps, 1,5–3 s, nahtlos loopbar, Root in place, Y-oben, 1 Einheit = 1 m, Dateiname = Schlüssel): Priorität 1 (Testset): squat, pushup, plank, jj, lunge, kniehebe, rdl, hollow, kk, kind. Priorität 2 Boxen: stance, step, jab, cross, hook, upper, slip, roll, block, pivot, body. Priorität 3: alle übrigen `PZ`-Schlüssel (siehe Liste oben) sowie MMA/Sambo-Solo-Techniken (sprawl, shot, teep, kick, knee, breakfall, uchi, shrimp, standup). Zu jeder Animation: kurze Fachbeschreibung (Ablauf, typischer Fehler, Tipp) zur Gegenprüfung mit den Texten in `PZ`.
 **C. Grafiken**: Coach-Auswahlkarten (3×, 600×800), Coach-Banner für TV-Modus (1920×1080, 3×), optionale Prop-Icons (Hantel, Stuhl, Klimmzugstange, Bank), Platzhalter-Ersatz für die Initialen-Kreise.
 **D. Entscheidungen**: Coach-Namen, Sprechstimmen-Wunsch (De, weiblich/männlich; Systemstimmen sind gerätabhängig, eigene Audio-Dateien wären nur mit freier Lizenz möglich), 3D-Viewer-Wahl.
+
+## Release 4 – Digital Coach: Sofia · Mila · Alex (Quelle r4.js, Block `RELEASE 4` in app.js)
+
+### Was geliefert wurde / was fehlte
+- Das ZIP `bySTANIS-Coaches.zip` enthielt nur **3 Charakter-Referenzblätter** (PNG 1536×1024: Close-up, Front, Seite, Rück, Details) + README. Ein „Release4"-Ordner mit fertigen Portraits/Auswahlkarten/Ganzkörper/TV-Bannern lag **nicht** vor (auch nicht im verbundenen PC-Ordner `combat-academy`).
+- Daraus **abgeleitet** (Skript `/tmp/r4_make.py`, nicht im Repo; Zuschnitt aus dem Blatt, kein neues Bild erzeugt): `assets/coach/<id>.webp` (Portrait 512²), `<id>-card.webp` (600×800), `<id>-full.webp` (Ganzkörper Front), `<id>-tv.webp` (1920×1080, Text von uns gesetzt), `ref-<id>.webp` (Blatt, nicht offline gecacht). Original-PNGs bleiben beim Nutzer (ZIP).
+- Coach-IDs unverändert (`haupt`=Sofia, `trainerin`=Mila, `boxer`=Alex) → gespeicherte Wahl bleibt gültig.
+
+### Aktiv und getestet
+- Profil → „Dein Coach": 3 Auswahlkarten, Ganzkörperbild, TV-Banner, Stimmen-Test. Player: bei Übung 1 TV-Banner, danach Portrait + Name. Offline-Cache (SW `cfa-v9`) enthält die Coach-Bilder.
+- Stimmen: nur Web-Speech-Systemstimmen (kostenlos). Sofia = 1. weibliche dt. Stimme, Mila = 2. weibliche (sonst gleiche Stimme, andere Tonhöhe/Tempo), Alex = 1. männliche, sonst tiefere Tonhöhe. „Natural/Online/Premium/Siri" werden bevorzugt. Getestet nur mit simulierten Stimmlisten (Windows-Stimmen, Google Deutsch), nicht auf iPhone/Samsung-TV.
+- **3D-Prototyp Sofia** (Profil, unter dem Coach): eigener Canvas-Mini-Renderer (~80 Zeilen, keine Bibliothek, keine Fremddateien). Stilisierte Figur (Kapseln) in Sofias Farben, drehbar (Ziehen/Auto), 5 Übungen: Kniebeuge, Liegestütz, Plank, Ausfallschritt, Hampelmann. Bewegung = dieselben eigenen Pose-Frames (`PZ`) wie die 2D-Demos, Interpolation mit Smoothstep. Seitliche Gelenke werden aus der Seitenansicht mit festem Seitenversatz erzeugt (Arme ±11, Beine ±7) – nicht anatomisch gemessen. Noch nicht trainerlich abgenommen.
+
+### Nicht aktiv (ehrlich)
+- Kein fotorealistisches/geriggtes 3D-Modell von Sofia, keine Modelle für Mila/Alex, kein GLB-Viewer, keine Gesichtsähnlichkeit. Aus einem 2D-Bild lässt sich kostenlos kein verlässlich ähnliches, animierbares Modell erzeugen (siehe unten).
+
+### Kostenlose 3D-Wege und Lizenzen (recherchiert)
+| Weg | Kosten | Lizenz für öffentliche App-Dateien |
+|---|---|---|
+| Blender | frei | eigene Werke frei nutzbar |
+| MakeHuman | frei | erzeugte Modelle **CC0** (Programm AGPL) |
+| Quaternius Universal Base Characters + Universal Animation Library | frei (Teilpakete) | **CC0**, humanoides Rig, glTF/FBX; passt zusammen (Retargeting) |
+| Mixamo | frei mit Adobe-ID | nutzbar in Apps, aber **Roh-FBX/GLB dürfen nicht weitergegeben werden** → in öffentlichem GitHub-Repo nicht als Rohdatei ablegen |
+| Eigene Animationen (Pose-Engine r3/r4) | frei | eigene Daten, unkritisch |
+- Empfehlung: Basismodell aus Quaternius/MakeHuman (CC0), Haare/Outfit in Blender in Sofias Farben anpassen, Bewegungen weiter aus eigenen `PZ`-Daten oder CC0-Library; Mixamo nur privat zum Ansehen. Gesichter nach Foto: KI-Image-to-3D-Dienste meist mit Nutzungsbeschränkungen der Free-Tarife → nicht ohne Prüfung.
+- In dieser Sitzung blockiert: Downloads aus der Sandbox (kein Zugriff auf Modell-/Bibliotheksquellen), deshalb kein glTF-Test. three.js (MIT) müsste lokal eingebunden werden.
+
+### Nächste Schritte
+1. Prototyp auf iPhone/iPad/TV ansehen, trainerlich prüfen (Ausfallschritt, Liegestütz).
+2. Basismodell wählen (CC0), als `assets/coach/sofia.glb` ≤5 MB bereitstellen; lokales three.js + GLTFLoader (MIT) einbetten.
+3. Weitere Bewegungen aus `PZ` auf das Rig übertragen; Mila/Alex über gleiches Rig/Retargeting.
+4. Original-Ganzkörper in höherer Auflösung (hier nur ca. 340×1024 aus dem Blatt) und echte Portraits/Banner von ChatGPT, falls gewünscht.
