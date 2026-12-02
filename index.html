@@ -47,6 +47,11 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .vid{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;color:var(--txt);font:inherit;cursor:pointer}
 .vid .th{flex:none;width:112px;height:63px;border-radius:8px;background:#000 center/cover;position:relative}
 .vid .th:after{content:"";position:absolute;left:50%;top:50%;margin:-14px 0 0 -14px;width:28px;height:28px;border-radius:50%;background:#000a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M11 8l9 6-9 6z' fill='%23fff'/%3E%3C/svg%3E")}
+.vid .th i{position:absolute;font-style:normal;font-weight:800;font-size:12px;line-height:1}
+.vid .no{left:5px;top:5px;background:var(--red);color:#fff;border-radius:6px;padding:3px 6px}
+.vid .ck{right:5px;top:5px;background:var(--ok);color:#000;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center}
+.vid.seen{border-color:#1f5a3c}.vid.seen .th{opacity:.7}
+.lv{display:block;margin-top:3px;font-size:11px!important;font-weight:700;letter-spacing:.04em;color:var(--mut)}.lv.l1{color:var(--ok)}.lv.l2{color:#ffb020}.lv.l3{color:var(--rt)}
 .vid b{display:block;font-size:15px;line-height:1.25}.vid span{color:var(--mut);font-size:12px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin:0 -14px;padding-left:14px;padding-right:14px;-webkit-overflow-scrolling:touch}
 .tabs button{flex:none;background:#1d1d22;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
@@ -79,7 +84,7 @@ ul.r{padding-left:20px}ul.r li{margin:6px 0}
  <button data-v="timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Timer</button>
 </nav>
 <div id="vm" class="hide" role="dialog" aria-label="Video"><div class="vmb">
- <div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="vt" style="font-size:15px"></b><button class="btn g s" id="vx">✕ Schließen</button></div>
+ <div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="vt" style="font-size:15px"></b><span class="row"><button class="btn g s" id="vs"></button><button class="btn g s" id="vx">✕ Schließen</button></span></div>
  <div class="fr" id="vf"></div>
  <p class="m" style="margin-top:8px">Läuft nicht? <a id="vl" href="#" target="_blank" rel="noopener" style="color:var(--rt)">Auf YouTube öffnen</a></p>
 </div></div>
@@ -87,51 +92,54 @@ ul.r{padding-left:20px}ul.r li{margin:6px 0}
 (function(){
 var $=function(i){return document.getElementById(i)};
 /* ---------- Daten: nur geprüfte Videos (existieren, einbettbar, deutscher Titel/Kanal) ---------- */
+/* Video: [ID, Titel, Kanal, Stufe 1=Anfänger 2=Mittel 3=Fortgeschritten, Modus S=Solo P=Partner B=Boxsack] – Reihenfolge = Lernreihenfolge */
+var LV=["","Anfänger","Mittel","Fortgeschritten"];
 var CATS=[
- {k:"basics",n:"Basics",d:"Grundstellung, erste Schläge. Hier anfangen.",v:[
-  ["KSZk17UTfLc","Grundstellung, Beinarbeit, erste Kombinationen","uebungenzuhause"],
-  ["52igfdu8FG4","Grundstellung / Kampfstellung","Kickbox Eliteclub"],
-  ["e8P9NvCP1BM","45 Min Boxtraining zum Mitmachen (ohne Sack)","Michael Eifert"]]},
- {k:"schatten",n:"Schattenboxen",d:"Solo üben, Technik und Bewegung.",v:[
-  ["JN7z8D9ejDQ","Schattenboxen Masterclass für Anfänger","SY Legacy"],
-  ["SfaZY2NNWIo","Schattenboxen lernen in 4 Schritten","Coach Ferhat"],
-  ["I02Qk12jqyc","Schattenboxen: perfektes Solo-Training","einfach MMA"],
-  ["gEcDbXdKO2k","Grundschritte + Jab/Schlag kombinieren","Tilman Frick"]]},
+ {k:"basics",n:"Basics",d:"Grundstellung und erste Schläge. Hier anfangen.",v:[
+  ["KSZk17UTfLc","Grundstellung, Beinarbeit, erste Kombinationen","uebungenzuhause",1,"S"],
+  ["52igfdu8FG4","Grundstellung / Kampfstellung","Kickbox Eliteclub",1,"S"],
+  ["e8P9NvCP1BM","45 Min Boxtraining zum Mitmachen (ohne Sack)","Michael Eifert",2,"S"]]},
  {k:"bein",n:"Beinarbeit",d:"Das Wichtigste: stabil stehen, sauber bewegen.",v:[
-  ["wKrc7lvnwu0","Beinarbeit für Anfänger","Konne Boxen"],
-  ["ER-0k89f314","4 häufige Fehler bei der Beinarbeit","Coach Ferhat"],
-  ["GTnIPuZSaU8","Beinarbeit – das Fundament","Maurice Weber"],
-  ["ratjNJT24gc","Champ Camp: Beinarbeit, Schläge, Ausweichen","Coach Ferhat"],
-  ["TDUrkDLMWj8","12 Übungen Beinarbeit (70 Min, zum Mitmachen)","Leonard Bockting"]]},
- {k:"leiter",n:"Leiter-Drills",d:"Fußarbeit mit Koordinationsleiter. Ersatz: Leiter mit Klebeband auf den Boden kleben (Kästchen ca. 40 cm).",v:[
-  ["Haath28XYhw","Beinarbeit mit Koordinationsleiter","Michael Eifert"],
-  ["kDxtx8suFd8","Beinarbeit im Boxen verbessern","uebungenzuhause"],
-  ["nveLGK59Npc","6 Leiter-Übungen hintereinander","Michael Eifert"]]},
- {k:"ausw",n:"Ausweichen",d:"Kopf aus der Schusslinie. Das nimmt Angst.",v:[
-  ["We3GvnxhsuQ","Meidbewegungen: Schlägen ausweichen","BuschkampBros"],
-  ["Xmv-lU1x5Qk","Slip Line: Kopfbewegung mit Seil","Art Shev"],
-  ["MC8mEoBOJ3M","Ausweichen üben mit Poolnudeln","Keilerei"],
-  ["4CCAO8cC9z4","Ausweichen Stufe 4 (fortgeschritten)","Peter Mettler"]]},
+  ["wKrc7lvnwu0","Beinarbeit für Anfänger","Konne Boxen",1,"S"],
+  ["ER-0k89f314","4 häufige Fehler bei der Beinarbeit","Coach Ferhat",1,"S"],
+  ["GTnIPuZSaU8","Beinarbeit – das Fundament","Maurice Weber",1,"S"],
+  ["ratjNJT24gc","Champ Camp: Beinarbeit, Schläge, Ausweichen","Coach Ferhat",2,"S"],
+  ["TDUrkDLMWj8","12 Übungen Beinarbeit (70 Min, zum Mitmachen)","Leonard Bockting",2,"S"]]},
+ {k:"schatten",n:"Schattenboxen",d:"Solo üben, Technik und Bewegung.",v:[
+  ["JN7z8D9ejDQ","Schattenboxen Masterclass für Anfänger","SY Legacy",1,"S"],
+  ["SfaZY2NNWIo","Schattenboxen lernen in 4 Schritten","Coach Ferhat",1,"S"],
+  ["gEcDbXdKO2k","Grundschritte + Jab/Schlag kombinieren","Tilman Frick",1,"S"],
+  ["I02Qk12jqyc","Schattenboxen: perfektes Solo-Training","einfach MMA",2,"S"]]},
  {k:"deck",n:"Deckung",d:"Hände hoch, Kinn runter. Schutz zuerst.",v:[
-  ["zLtog_9mxkU","Verteidigung: Doppeldeckung (Philly Shell)","Konne Boxen"],
-  ["HOTkotY9zkM","Aktive Verteidigung: Block, Parieren, Gegenschlag","Art Shev"],
-  ["JYCT2WjEyQk","Deckung nach dem Schlag trainieren","MGM Bxng"],
-  ["Fq-INs3lzqc","Deckung: lange, mittlere, kurze Distanz","Academy Hamburg"]]},
+  ["zLtog_9mxkU","Verteidigung: Doppeldeckung (Philly Shell)","Konne Boxen",1,"S"],
+  ["Fq-INs3lzqc","Deckung: lange, mittlere, kurze Distanz","Academy Hamburg",1,"S"],
+  ["JYCT2WjEyQk","Deckung nach dem Schlag trainieren","MGM Bxng",2,"S"],
+  ["HOTkotY9zkM","Aktive Verteidigung: Block, Parieren, Gegenschlag","Art Shev",2,"S"]]},
+ {k:"ausw",n:"Ausweichen",d:"Kopf aus der Schusslinie. Das nimmt Angst.",v:[
+  ["We3GvnxhsuQ","Meidbewegungen: Schlägen ausweichen","BuschkampBros",1,"S"],
+  ["MC8mEoBOJ3M","Ausweichen üben mit Poolnudeln","Keilerei",1,"P"],
+  ["Xmv-lU1x5Qk","Slip Line: Kopfbewegung mit Seil","Art Shev",2,"S"],
+  ["4CCAO8cC9z4","Ausweichen Stufe 4 (Kombinationen)","Peter Mettler",3,"S"]]},
+ {k:"leiter",n:"Leiter-Drills",d:"Fußarbeit mit Koordinationsleiter. Ersatz: Leiter mit Klebeband auf den Boden kleben (Kästchen ca. 40 cm).",v:[
+  ["kDxtx8suFd8","Beinarbeit im Boxen verbessern","uebungenzuhause",1,"S"],
+  ["Haath28XYhw","Beinarbeit mit Koordinationsleiter","Michael Eifert",2,"S"],
+  ["nveLGK59Npc","6 Leiter-Übungen hintereinander","Michael Eifert",2,"S"]]},
  {k:"speed",n:"Schnelligkeit",d:"Schnelle Hände, Seilspringen, Reaktion.",v:[
-  ["4-ZoRjNtnlA","Schnellere Schläge trainieren","Coach Ferhat"],
-  ["bkUZiZPKMWg","Seilspringen lernen (Anfänger)","Michael Eifert"],
-  ["DB58M3o434Q","Seilspringen wie ein Profi","Mr Boxing"],
-  ["c1v25VT9oyw","Doppelendball: Reaktion und Tempo","uebungenzuhause"]]},
+  ["bkUZiZPKMWg","Seilspringen lernen (Anfänger)","Michael Eifert",1,"S"],
+  ["DB58M3o434Q","Seilspringen wie ein Profi","Mr Boxing",1,"S"],
+  ["4-ZoRjNtnlA","Schnellere Schläge trainieren","Coach Ferhat",2,"S"],
+  ["c1v25VT9oyw","Doppelendball: Reaktion und Tempo","uebungenzuhause",2,"S"]]},
  {k:"partner",n:"Partner & Pratzen",d:"Zu zweit üben, mit Kumpel oder Trainer.",v:[
-  ["0KTXfB8L8i0","Partnerübungen für Anfänger (5 ohne, 5 mit Handschuhen)","Michael Eifert"],
-  ["tiYrNAdUoEE","Pratzen halten für Anfänger","ExitAsia"],
-  ["6fqVFHM9Lc4","Pratzentraining für Anfänger","SoloFitnessArmy"],
-  ["rTsb8yAA1gY","Pratzen: Reaktions-Schlagübung","Boxakademie Regensburg"]]},
+  ["0KTXfB8L8i0","Partnerübungen für Anfänger (5 ohne, 5 mit Handschuhen)","Michael Eifert",1,"P"],
+  ["tiYrNAdUoEE","Pratzen halten für Anfänger","ExitAsia",1,"P"],
+  ["6fqVFHM9Lc4","Pratzentraining für Anfänger","SoloFitnessArmy",1,"P"],
+  ["rTsb8yAA1gY","Pratzen: Reaktions-Schlagübung","Boxakademie Regensburg",2,"P"]]},
  {k:"spar",n:"Sparring & Sack",d:"Angst vor Treffern abbauen, Sandsack.",v:[
-  ["blIKTVYTeqA","Sparring für Anfänger: Angst überwinden","Coach Ferhat"],
-  ["hfCMTADSA5s","Sandsack & Sparring für Anfänger","Coach Ferhat"],
-  ["t3A8ZzMLKFg","7 Boxsack-Übungen für Anfänger","Coach Ferhat"]]}
+  ["blIKTVYTeqA","Sparring für Anfänger: Angst überwinden","Coach Ferhat",1,"P"],
+  ["t3A8ZzMLKFg","7 Boxsack-Übungen für Anfänger","Coach Ferhat",1,"B"],
+  ["hfCMTADSA5s","Sandsack & Sparring für Anfänger","Coach Ferhat",2,"BP"]]}
 ];
+var MODES=[["","Alle"],["S","Solo"],["P","Partner"],["B","Boxsack"]],mode="";
 var ROUT=[
  ["Aufwärmen","2 Min","Schultern, Hüfte, Handgelenke kreisen, locker auf der Stelle hüpfen.",120],
  ["Grundstellung & Beinarbeit","2 Min","Füße schulterbreit, Führfuß vorn, Knie weich. Vor, zurück, seitlich. Füße nie kreuzen.",120],
@@ -150,8 +158,9 @@ var RULES=["Handschuhe, Mundschutz (und Tiefschutz) immer, auch beim leichten Ü
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 var S;try{S=JSON.parse(localStorage.getItem("cfa5")||"{}")}catch(e){S={}}
 if(S.day!==today()){if(S.day&&S.n===ROUT.length){S.streak=(S.streak||0)+1}else if(S.day){S.streak=0}S.day=today();S.c=[];S.n=0}
-S.c=S.c||[];function save(){try{localStorage.setItem("cfa5",JSON.stringify(S))}catch(e){}}save();
+S.c=S.c||[];S.seen=S.seen||{};function save(){try{localStorage.setItem("cfa5",JSON.stringify(S))}catch(e){}}save();
 var view="heute",cat="basics";
+function seenN(c){var n=0;for(var i=0;i<c.v.length;i++)if(S.seen[c.v[i][0]])n++;return n}
 /* ---------- Ton ---------- */
 var AC;
 function unlock(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
@@ -159,9 +168,10 @@ function tone(f,t0,d,type,vol){try{if(!AC)return;var o=AC.createOscillator(),g=A
 function bell(n){for(var i=0;i<n;i++){var t=i*.55;tone(880,t,1.1,"sine",.5);tone(1760,t,.8,"sine",.25);tone(2640,t,.4,"sine",.12)}try{navigator.vibrate&&navigator.vibrate([250,100,250])}catch(e){}}
 function tick(){tone(1000,0,.12,"square",.2)}
 /* ---------- Video ---------- */
-function vplay(id,t){$("vt").textContent=t;$("vf").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1&autoplay=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="'+t.replace(/"/g,"")+'"></iframe>';$("vl").href="https://www.youtube.com/watch?v="+id;$("vm").classList.remove("hide")}
+var VID="";function vsTxt(){$("vs").textContent=S.seen[VID]?"✓ Gesehen":"Als gesehen markieren"}
+function vplay(id,t){VID=id;S.seen[id]=1;save();vsTxt();$("vt").textContent=t;$("vf").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1&autoplay=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="'+t.replace(/"/g,"")+'"></iframe>';$("vl").href="https://www.youtube.com/watch?v="+id;$("vm").classList.remove("hide")}
 function vclose(){$("vf").innerHTML="";$("vm").classList.add("hide")}
-$("vx").onclick=vclose;$("vm").onclick=function(e){if(e.target===$("vm"))vclose()};
+$("vx").onclick=function(){vclose();if(view==="videos")rVideos(true)};$("vs").onclick=function(){if(S.seen[VID])delete S.seen[VID];else S.seen[VID]=1;save();vsTxt()};$("vm").onclick=function(e){if(e.target===$("vm"))vclose()};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")vclose()});
 /* ---------- Timer ---------- */
 var T={rounds:3,work:120,rest:60,prep:10,phase:"idle",r:1,end:0,left:0,paused:false,iv:0,lastTick:-1,warned:false};
@@ -209,13 +219,19 @@ function rHeute(){var n=S.c.length,tot=ROUT.length,h='<div class="row"><img clas
  $("main").innerHTML=h;
  var a=document.querySelectorAll("[data-c]");for(var k=0;k<a.length;k++)a[k].onclick=function(){var i=+this.getAttribute("data-c"),p=S.c.indexOf(i);if(p>-1)S.c.splice(p,1);else S.c.push(i);S.n=S.c.length;save();rHeute()};
  var b=document.querySelectorAll("[data-t]");for(var m=0;m<b.length;m++)b[m].onclick=function(){var i=+this.getAttribute("data-t");T.rounds=1;T.work=ROUT[i][3];T.rest=0;T.phase="idle";go("timer")}}
-function rVideos(){var c=null,h='<h2 class="d">Videos</h2><p class="m">Deutsch, einzeln geprüft. Läuft direkt in der App.</p><div class="tabs">';
- for(var i=0;i<CATS.length;i++){if(CATS[i].k===cat)c=CATS[i];h+='<button data-k="'+CATS[i].k+'"'+(CATS[i].k===cat?' class="on"':'')+'>'+CATS[i].n+'</button>'}
- h+='</div><p class="m">'+c.d+'</p>';
- for(var j=0;j<c.v.length;j++){var v=c.v[j];h+='<button class="vid" data-v="'+j+'"><div class="th" style="background-image:url(https://i.ytimg.com/vi/'+v[0]+'/mqdefault.jpg)"></div><div><b>'+esc(v[1])+'</b><span>'+esc(v[2])+'</span></div></button>'}
- $("main").innerHTML=h;
- var t=document.querySelectorAll(".tabs button");for(var k=0;k<t.length;k++)t[k].onclick=function(){cat=this.getAttribute("data-k");rVideos();window.scrollTo(0,0)};
- var vs=document.querySelectorAll(".vid");for(var m=0;m<vs.length;m++)vs[m].onclick=function(){var v=c.v[+this.getAttribute("data-v")];vplay(v[0],v[1])}}
+function rVideos(keep){var all=0,done=0,vis=[],i,j,h;
+ for(i=0;i<CATS.length;i++){var c0=CATS[i];c0.i=i+1;c0.f=[];for(j=0;j<c0.v.length;j++){all++;if(S.seen[c0.v[j][0]])done++;if(!mode||c0.v[j][4].indexOf(mode)>-1)c0.f.push(c0.v[j])}if(c0.f.length)vis.push(c0)}
+ var c=null;for(i=0;i<vis.length;i++)if(vis[i].k===cat)c=vis[i];if(!c){c=vis[0];cat=c.k}
+ h='<h2 class="d">Videos</h2><p class="m">Deutsch, einzeln geprüft. Die Reihenfolge ist der Lernweg: von 1 nach oben.</p><div class="bar"><i style="width:'+Math.round(done/all*100)+'%"></i></div><p class="m">'+done+' von '+all+' angesehen</p>'+
+ '<div class="tabs mo">';for(i=0;i<MODES.length;i++)h+='<button data-m="'+MODES[i][0]+'"'+(MODES[i][0]===mode?' class="on"':'')+'>'+MODES[i][1]+'</button>';h+='</div><div class="tabs">';
+ for(i=0;i<vis.length;i++)h+='<button data-k="'+vis[i].k+'"'+(vis[i].k===cat?' class="on"':'')+'>'+vis[i].i+' · '+vis[i].n+(seenN(vis[i])===vis[i].v.length?' ✓':'')+'</button>';
+ h+='</div><p class="m"><b>'+c.i+' · '+c.n+'</b> – '+c.d+' <span style="white-space:nowrap">('+seenN(c)+'/'+c.v.length+')</span></p>';
+ for(j=0;j<c.f.length;j++){var v=c.f[j],sn=S.seen[v[0]],md=(v[4].indexOf("S")>-1?"Solo ":"")+(v[4].indexOf("P")>-1?"Partner ":"")+(v[4].indexOf("B")>-1?"Boxsack":"");
+  h+='<button class="vid'+(sn?' seen':'')+'" data-v="'+j+'"><div class="th" style="background-image:url(https://i.ytimg.com/vi/'+v[0]+'/mqdefault.jpg)"><i class="no">'+(c.v.indexOf(v)+1)+'</i>'+(sn?'<i class="ck">✓</i>':'')+'</div><div><b>'+esc(v[1])+'</b><span>'+esc(v[2])+'</span><span class="lv l'+v[3]+'">'+LV[v[3]]+' · '+md.replace(/ $/,"")+'</span></div></button>'}
+ $("main").innerHTML=h;if(!keep)window.scrollTo(0,0);
+ var m=document.querySelectorAll(".tabs.mo button");for(i=0;i<m.length;i++)m[i].onclick=function(){mode=this.getAttribute("data-m");rVideos()};
+ var t=document.querySelectorAll(".tabs:not(.mo) button");for(i=0;i<t.length;i++)t[i].onclick=function(){cat=this.getAttribute("data-k");rVideos()};
+ var vs=document.querySelectorAll(".vid");for(i=0;i<vs.length;i++)vs[i].onclick=function(){var v=c.f[+this.getAttribute("data-v")];vplay(v[0],v[1])}}
 function rPartner(){var h='<h2 class="d">Partner</h2><p class="m">Übungen mit deinem Kumpel, vom leichtesten zum schwersten.</p>';
  for(var i=0;i<DRILLS.length;i++)h+='<div class="card"><b>'+(i+1)+'. '+DRILLS[i][0]+'</b><div class="m">'+DRILLS[i][1]+'</div><div style="margin-top:4px">'+DRILLS[i][2]+'</div></div>';
  h+='<div class="row"><button class="btn" id="pt1">⏱ Timer 3 × 1:00</button><button class="btn g" id="pt2">⏱ Timer 3 × 2:00</button></div><button class="btn g" id="pv" style="margin-top:8px">▶ Partner-Videos ansehen</button><h3 class="d">Regeln</h3><div class="card"><ul class="r">';
