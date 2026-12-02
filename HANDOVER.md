@@ -1,4 +1,19 @@
-# Handover bySTANIS – Release 4 (Stand 01.12.2026)
+# HANDOVER – bySTANIS (Stand Release 5, 2026-12-02)
+
+## Release 5: schlanke Box-Lern-App
+- Live: https://enooxhq.github.io/academy/ · Repo `enooxhq/academy` (GitHub Pages, main/root)
+- `index.html` ist jetzt EINE selbstständige Datei (HTML+CSS+JS, kein Build mehr). Quelle = diese Datei. Der Ordner `src/` gehört zu Release 4 und ist veraltet.
+- Tabs: **Heute** (10-Min-Routine als Checkliste, je Übung Timer, Serie; localStorage `cfa5`, setzt sich täglich zurück) · **Videos** (8 Kategorien, Wiedergabe im Modal per youtube-nocookie-iframe, Fallback-Link) · **Partner** (5 Übungen + Regeln) · **Timer** (Runden/Rundenzeit/Pause, Gong, 3-2-1-Töne, 10-s-Warnung, Wake Lock, Presets).
+- Videos: 27+ IDs, jede per YouTube-oEmbed geprüft (existiert, einbettbar). Sprache/Qualität nach Titel, Kanal und Beschreibung beurteilt (deutsch). Liste = `CATS` im Script. Neue Videos: ID per `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=ID&format=json` prüfen (401 = nicht einbettbar).
+- Lücke: kein Video speziell für Klebeband-Beinarbeit gefunden; Kategorie „Leiter-Drills“ nutzt Koordinationsleiter-Videos (Leiter lässt sich mit Klebeband nachbauen).
+- Entfernt: Skill-Tree, Programme, XP/Level, 3D-Prototyp, geführter Player (dort trat der „Weiter“-Fehler auf), Coach-Auswahl. Alles davon liegt unverändert in `release4.html` (Archiv, läuft weiter unter /academy/release4.html) und im Git-Verlauf.
+- Alter Fortschritt (`cfa1`) wird nicht gelöscht, nur nicht mehr genutzt.
+- Service Worker Cache `cfa-v10`, nur noch wenige Dateien vorgeladen. Videos brauchen Internet, die App selbst läuft offline.
+- Kompatibilität: kein `?.`, `??`, `inset` (Samsung-TV-Browser).
+
+---
+# Frühere Stände (bis Release 4)
+
 
 Release 4 steht ganz unten; Release 1–3 bleiben unverändert gültig.
 
