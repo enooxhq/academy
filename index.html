@@ -84,8 +84,13 @@ ul.r{padding-left:20px}ul.r li{margin:6px 0}
  <button data-v="timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Timer</button>
 </nav>
 <div id="vm" class="hide" role="dialog" aria-label="Video"><div class="vmb">
- <div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="vt" style="font-size:15px"></b><span class="row"><button class="btn g s" id="vs"></button><button class="btn g s" id="vx">✕ Schließen</button></span></div>
+ <div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="vt" style="font-size:15px"></b><span class="row"><button class="btn g s" id="vt2">📺 Auf TV</button><button class="btn g s" id="vs"></button><button class="btn g s" id="vx">✕ Schließen</button></span></div>
  <div class="fr" id="vf"></div>
+ <div id="vtv" class="card hide" style="margin-top:8px;font-size:14px;max-height:34vh;overflow:auto"><b>Auf den Fernseher bringen</b><br>Direktes Streamen (AirPlay/Cast) kann eine Web-App nicht auslösen. Zuverlässig geht Spiegeln, kostenlos:<br>
+ <b>iPhone/iPad:</b> Kontrollzentrum → Bildschirmsynchronisierung → TV wählen (TV muss AirPlay können, z. B. viele Samsung ab 2018). Video im Vollbild starten.<br>
+ <b>Samsung-TV:</b> AirPlay (iPhone) oder SmartThings/Smart View (Android). Oder im TV-Browser <b>enooxhq.github.io/academy</b> öffnen, dann läuft die App direkt auf dem TV.<br>
+ <b>Fire TV:</b> kein AirPlay. Bildschirmspiegelung (Android) oder Silk-Browser öffnen und dort die Adresse eingeben.<br>
+ <span class="m">Hinweis: Auf manchen Geräten blendet YouTube selbst ein Cast-/AirPlay-Symbol im Player ein, das ist nicht garantiert.</span></div>
  <p class="m" style="margin-top:8px">Läuft nicht? <a id="vl" href="#" target="_blank" rel="noopener" style="color:var(--rt)">Auf YouTube öffnen</a></p>
 </div></div>
 <script>
@@ -158,7 +163,7 @@ var RULES=["Handschuhe, Mundschutz (und Tiefschutz) immer, auch beim leichten Ü
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 var S;try{S=JSON.parse(localStorage.getItem("cfa5")||"{}")}catch(e){S={}}
 if(S.day!==today()){if(S.day&&S.n===ROUT.length){S.streak=(S.streak||0)+1}else if(S.day){S.streak=0}S.day=today();S.c=[];S.n=0}
-S.c=S.c||[];S.seen=S.seen||{};function save(){try{localStorage.setItem("cfa5",JSON.stringify(S))}catch(e){}}save();
+S.c=S.c||[];S.seen=S.seen||{};S.pos=S.pos||{};function save(){try{localStorage.setItem("cfa5",JSON.stringify(S))}catch(e){}}save();
 var view="heute",cat="basics";
 function seenN(c){var n=0;for(var i=0;i<c.v.length;i++)if(S.seen[c.v[i][0]])n++;return n}
 /* ---------- Ton ---------- */
@@ -168,11 +173,24 @@ function tone(f,t0,d,type,vol){try{if(!AC)return;var o=AC.createOscillator(),g=A
 function bell(n){for(var i=0;i<n;i++){var t=i*.55;tone(880,t,1.1,"sine",.5);tone(1760,t,.8,"sine",.25);tone(2640,t,.4,"sine",.12)}try{navigator.vibrate&&navigator.vibrate([250,100,250])}catch(e){}}
 function tick(){tone(1000,0,.12,"square",.2)}
 /* ---------- Video ---------- */
-var VID="";function vsTxt(){$("vs").textContent=S.seen[VID]?"✓ Gesehen":"Als gesehen markieren"}
-function vplay(id,t){VID=id;S.seen[id]=1;save();vsTxt();$("vt").textContent=t;$("vf").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1&autoplay=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="'+t.replace(/"/g,"")+'"></iframe>';$("vl").href="https://www.youtube.com/watch?v="+id;$("vm").classList.remove("hide")}
-function vclose(){$("vf").innerHTML="";$("vm").classList.add("hide")}
-$("vx").onclick=function(){vclose();if(view==="videos")rVideos(true)};$("vs").onclick=function(){if(S.seen[VID])delete S.seen[VID];else S.seen[VID]=1;save();vsTxt()};$("vm").onclick=function(e){if(e.target===$("vm"))vclose()};
-document.addEventListener("keydown",function(e){if(e.key==="Escape")vclose()});
+var VID="",YP=null,YT0=0,YI=0,YL=0;
+function vsTxt(){$("vs").textContent=S.seen[VID]?"✓ Gesehen":"Als gesehen markieren"}
+function savePos(){try{if(!YP||!YP.getCurrentTime||!VID)return;var t=Math.floor(YP.getCurrentTime()),d=Math.floor(YP.getDuration()||0);if(d&&t>=d-10)delete S.pos[VID];else if(t>5)S.pos[VID]=t;save()}catch(e){}}
+function ySC(e){var st=e.data;if(st===1){S.seen[VID]=1;save();vsTxt();if(!YI)YI=setInterval(savePos,4000)}else{if(YI){clearInterval(YI);YI=0}savePos()}}
+function yEnsure(cb){if(YP)return cb();if(window.YT&&YT.Player)return cb();if(!YL){YL=1;var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);window.onYouTubeIframeAPIReady=function(){YT0=1;if(window.__yq)window.__yq()}}window.__yq=cb;setTimeout(function(){if(!YP&&!(window.YT&&YT.Player)&&window.__yq===cb){window.__yq=null;cb(1)}},5000)}
+function vfall(id,t,st){$("vf").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1&autoplay=1&start='+st+'" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="'+t.replace(/"/g,"")+'"></iframe>'}
+function vplay(id,t){savePos();VID=id;S.seen[id]=1;save();vsTxt();$("vt").textContent=t;$("vl").href="https://www.youtube.com/watch?v="+id;$("vtv").classList.add("hide");$("vm").classList.remove("hide");
+ var st=S.pos[id]||0;
+ if(YP&&YP.loadVideoById){YP.loadVideoById({videoId:id,startSeconds:st});return}
+ $("vf").innerHTML='<div id="yp"></div>';
+ yEnsure(function(fail){if(fail||!(window.YT&&YT.Player)){vfall(id,t,st);return}
+  try{YP=new YT.Player("yp",{videoId:id,playerVars:{rel:0,playsinline:1,autoplay:1,start:st},events:{onStateChange:ySC}})}catch(e){YP=null;vfall(id,t,st)}})}
+function vclose(){savePos();try{if(YP&&YP.pauseVideo)YP.pauseVideo();else $("vf").innerHTML=""}catch(e){}$("vm").classList.add("hide")}
+$("vx").onclick=function(){vclose();if(view==="videos")rVideos(true)};$("vs").onclick=function(){if(S.seen[VID])delete S.seen[VID];else S.seen[VID]=1;save();vsTxt()};
+$("vm").onclick=function(e){if(e.target===$("vm")){vclose();if(view==="videos")rVideos(true)}};
+$("vt2").onclick=function(){$("vtv").classList.toggle("hide")};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("vm").classList.contains("hide")){vclose();if(view==="videos")rVideos(true)}});
+window.addEventListener("pagehide",savePos);document.addEventListener("visibilitychange",function(){if(document.hidden)savePos()});
 /* ---------- Timer ---------- */
 var T={rounds:3,work:120,rest:60,prep:10,phase:"idle",r:1,end:0,left:0,paused:false,iv:0,lastTick:-1,warned:false};
 function mmss(s){s=Math.max(0,s);var m=Math.floor(s/60),x=s%60;return m+":"+(x<10?"0":"")+x}
@@ -227,7 +245,7 @@ function rVideos(keep){var all=0,done=0,vis=[],i,j,h;
  for(i=0;i<vis.length;i++)h+='<button data-k="'+vis[i].k+'"'+(vis[i].k===cat?' class="on"':'')+'>'+vis[i].i+' · '+vis[i].n+(seenN(vis[i])===vis[i].v.length?' ✓':'')+'</button>';
  h+='</div><p class="m"><b>'+c.i+' · '+c.n+'</b> – '+c.d+' <span style="white-space:nowrap">('+seenN(c)+'/'+c.v.length+')</span></p>';
  for(j=0;j<c.f.length;j++){var v=c.f[j],sn=S.seen[v[0]],md=(v[4].indexOf("S")>-1?"Solo ":"")+(v[4].indexOf("P")>-1?"Partner ":"")+(v[4].indexOf("B")>-1?"Boxsack":"");
-  h+='<button class="vid'+(sn?' seen':'')+'" data-v="'+j+'"><div class="th" style="background-image:url(https://i.ytimg.com/vi/'+v[0]+'/mqdefault.jpg)"><i class="no">'+(c.v.indexOf(v)+1)+'</i>'+(sn?'<i class="ck">✓</i>':'')+'</div><div><b>'+esc(v[1])+'</b><span>'+esc(v[2])+'</span><span class="lv l'+v[3]+'">'+LV[v[3]]+' · '+md.replace(/ $/,"")+'</span></div></button>'}
+  h+='<button class="vid'+(sn?' seen':'')+'" data-v="'+j+'"><div class="th" style="background-image:url(https://i.ytimg.com/vi/'+v[0]+'/mqdefault.jpg)"><i class="no">'+(c.v.indexOf(v)+1)+'</i>'+(sn?'<i class="ck">✓</i>':'')+'</div><div><b>'+esc(v[1])+'</b><span>'+esc(v[2])+(S.pos[v[0]]?' · <b style="color:var(--rt);display:inline;font-size:12px">weiter ab '+mmss(S.pos[v[0]])+'</b>':'')+'</span><span class="lv l'+v[3]+'">'+LV[v[3]]+' · '+md.replace(/ $/,"")+'</span></div></button>'}
  $("main").innerHTML=h;if(!keep)window.scrollTo(0,0);
  var m=document.querySelectorAll(".tabs.mo button");for(i=0;i<m.length;i++)m[i].onclick=function(){mode=this.getAttribute("data-m");rVideos()};
  var t=document.querySelectorAll(".tabs:not(.mo) button");for(i=0;i<t.length;i++)t[i].onclick=function(){cat=this.getAttribute("data-k");rVideos()};
