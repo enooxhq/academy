@@ -1,3 +1,19 @@
+# HANDOVER – bySTANIS (Stand Release 6 Arbeitskopie, 2026-12-03, NICHT veröffentlicht)
+
+## Release 6: persönliche Boxschule (Basis: live cfa-v13, Cache jetzt cfa-v14)
+- Eine Datei `index.html` (HTML+CSS+JS, kein Build). 4 Bereiche: **Mein Tag** (Wochenstreifen, Tagesplan mit Abhaken, Training/Leicht/Ruhetag, Plan anpassen, Wochenübersicht, Serie ohne Bruch durch Ruhetage) · **Trainieren** (Lernpfad = alle 34 Videos unverändert, 10-Min-Routine, Partner, Rundentimer) · **Körper** (Kraft A/B, Kondition mit Timer-Plänen, geführtes Dehnen, geführte Beweglichkeit, 3 geführte Atemübungen mit Kreis) · **Goldwissen** (10 Karten: Regel, typischer Fehler, Übung, Video-Vertiefung).
+- Daten: `localStorage cfa5` abwärtskompatibel (seen, pos, c, n, streak bleiben). Neu: `wk` (Wochenplan, 7 Einträge {t,it}), `dn` (Datum → erledigte Plan-IDs).
+- Entfernt aus der Oberfläche: Coach-Bild. Kein 3D, keine Figuren, keine Podcasts, keine Kosten.
+- Getestet (Chrome, Playwright, 29 Prüfungen): Daten-Erhalt, Plan, Abhaken, Ruhetag, Hinzufügen/Entfernen, Videos/Modal, Routine, Partner, Timer, Kraft, Atem, Dehnen, Goldwissen-Filter, kein Quer-Scroll (360/1280/1920 px), keine JS-Fehler. NICHT geprüft: echtes Handy/iPhone, Samsung-TV, Ton, YouTube-Wiedergabe (Netz), Service Worker.
+- Goldwissen-Quellenstand: Regeln = allgemeines Boxwissen in eigenen Worten; Videos nur auf Existenz/Einbettbarkeit geprüft, Inhalt nicht Wort für Wort.
+- Veröffentlichen erst nach deinem Ja: index.html + sw.js ins Repo `enooxhq/academy`.
+
+## Veröffentlichung und Rückweg (technisch geprüft 2026-12-03)
+- Nur 3 Dateien unterscheiden sich vom Live-Stand cfa-v13: `index.html`, `sw.js`, `HANDOVER.md`. `release4.html`, assets, src, fonts, Icons bleiben unverändert (das alte Release 4 bleibt unter /academy/release4.html erreichbar).
+- Hochladen: genau diese 3 Dateien ins Repo `enooxhq/academy` (main). Der Service Worker wechselt dann von cfa-v13 auf cfa-v14 und löscht den alten Cache selbst; nach ein bis zwei App-Starts ist die neue Version sichtbar. Fortschritt (`cfa5`) bleibt erhalten.
+- Rückweg: alte Dateien aus `_Sicherung_Live-cfa-v13_2026-12-03.zip` (Ordner A_GitHub-live-cfa-v13) wiederherstellen UND in der alten `sw.js` den Cache-Namen auf eine HÖHERE Nummer setzen (z. B. `cfa-v15`). Mit dem alten Namen cfa-v13 wechselte der Service Worker im Test nicht zurück.
+
+---
 # HANDOVER – bySTANIS (Stand Release 5, 2026-12-02)
 
 ## Release 5: schlanke Box-Lern-App
